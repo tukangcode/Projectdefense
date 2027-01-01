@@ -1,0 +1,50 @@
+{{define "page_admin_facilities.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">Kelola Fasilitas</h1>
+    <a href="{{base}}/admin/facilities/new" class="btn btn-primary">Tambah</a>
+  </div>
+  <form class="row g-2 mb-3" method="GET">
+    <div class="col-md-3"><label class="visually-hidden" for="facilityTypeFilter">Tipe fasilitas</label><select id="facilityTypeFilter" name="type" class="form-select form-select-sm"><option value="">Semua tipe</option>{{range $k,$v := .FacilityTypes}}<option value="{{$k}}" {{if eq $.FilterType $k}}selected{{end}}>{{$v}}</option>{{end}}</select></div>
+    <div class="col-md-3"><label class="visually-hidden" for="facilityRegionFilter">Wilayah fasilitas</label><select id="facilityRegionFilter" name="region" class="form-select form-select-sm" data-searchable><option value="">Semua wilayah</option>{{range .Regions}}<option value="{{.}}" {{if eq $.FilterRegion .}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+    <div class="col-md-4"><label class="visually-hidden" for="facilitySearch">Cari fasilitas</label><input id="facilitySearch" name="search" class="form-control form-control-sm" value="{{.FilterSearch}}"></div>
+    <div class="col-md-2"><button class="btn btn-sm btn-dark w-100">Filter</button></div>
+  </form>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Nama</th><th>Tipe</th><th>Wilayah</th><th>Aktif</th><th></th></tr></thead>
+    <tbody>
+    {{range .Facilities}}
+    <tr>
+      <td class="fw-semibold">{{.Name}}</td>
+      <td>{{index $.FacilityTypes .Type}}</td>
+      <td>{{.Region}}</td>
+      <td>{{if .IsActive}}Ya{{else}}Tidak{{end}}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="{{base}}/admin/facilities/{{.ID}}/edit">Edit</a>
+        <form class="d-inline" method="POST" action="{{base}}/admin/facilities/{{.ID}}/delete" onsubmit="return confirm('Hapus?')">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <button class="btn btn-sm btn-outline-danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {{else}}<tr><td colspan="5" class="text-muted">Belum ada fasilitas</td></tr>{{end}}
+    </tbody>
+  </table></div></div>
+  {{if gt .Pages 1}}
+  <nav class="mt-3"><ul class="pagination pagination-sm">
+    {{range $i := seq 1 .Pages}}
+    <li class="page-item {{if eq $.Page $i}}active{{end}}"><a class="page-link" href="?page={{$i}}&type={{$.FilterType}}&region={{$.FilterRegion}}&search={{$.FilterSearch}}" {{if eq $.Page $i}}aria-current="page"{{end}}>{{$i}}</a></li>
+    {{end}}
+  </ul></nav>
+  {{end}}
+  <p class="text-muted small mt-2">Total: {{.Total}}</p>
+</main></div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

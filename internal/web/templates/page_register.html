@@ -1,0 +1,62 @@
+{{define "page_register.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="auth-page">
+{{template "nav_public" .}}
+<a class="kcd-skip-link" href="#konten">Lewati ke konten</a>
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <div class="auth-shell">
+    <div class="auth-panel">
+    <header class="auth-intro">
+      <a href="{{base}}/" class="auth-brand"><i class="bi bi-shield-check" aria-hidden="true"></i> {{.AppName}}</a>
+      <h1>Daftar akun warga</h1>
+      <p>Buat akun untuk mengirim laporan kejadian di Kutai Kartanegara. Setiap laporan diperiksa petugas sebelum dipublikasikan.</p>
+    </header>
+    <section class="login-card p-4" aria-label="Formulir pendaftaran">
+      {{if .RegistrationClosed}}
+      <div class="registration-closed" role="status"><span class="registration-closed-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span><h2>Pendaftaran sedang ditutup</h2><p>Akun warga baru belum dapat dibuat saat ini. Silakan gunakan akun yang sudah terdaftar untuk masuk, atau coba kembali nanti.</p><a class="btn btn-dark w-100" href="{{base}}/masuk">Masuk ke akun</a></div>
+      {{else}}
+      {{if .Error}}<div class="alert alert-danger" role="alert">{{.Error}}</div>{{end}}
+      <form method="POST" action="{{base}}/daftar">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{/* Honeypot: hidden from people, irresistible to bots. */}}
+        <div class="kcd-honeypot" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="passphrase-ceremony" aria-labelledby="passphrase-title">
+          <p class="modern-card-label" id="passphrase-title">Kalimat kunci · {{.PassTheme}}</p>
+          <p class="passphrase-latin" lang="la">&ldquo;{{.PassLatin}}&rdquo;</p>
+          <p class="passphrase-translation">{{.PassTranslation}}</p>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="passphrase">Ketik kalimat Latin di atas</label>
+          <input type="text" id="passphrase" name="passphrase" class="form-control" required autocomplete="off" spellcheck="false" aria-describedby="passphrase-help">
+          <div class="form-text" id="passphrase-help">Pendaftaran untuk warga tepercaya: ketik ulang kalimatnya untuk menandakan niat Anda.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control" value="{{index .Form "username"}}" required minlength="3" maxlength="32" pattern="[a-z0-9][a-z0-9._-]{2,31}" autocomplete="username" aria-describedby="username-help">
+          <div class="form-text" id="username-help">3&ndash;32 karakter: huruf kecil, angka, titik, garis bawah, atau strip.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-help">
+          <div class="form-text" id="password-help">Gunakan 8&ndash;72 karakter dan jangan gunakan username sebagai password.</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password_confirm">Ulangi Password</label>
+          <input type="password" id="password_confirm" name="password_confirm" class="form-control" required minlength="8" maxlength="72" autocomplete="new-password">
+        </div>
+        <button class="btn btn-dark w-100">Buat Akun</button>
+      </form>
+      <p class="auth-switch">Sudah punya akun? <a href="{{base}}/masuk" class="fw-semibold">Masuk</a></p>
+      {{end}}
+    </section>
+    <nav class="auth-links" aria-label="Tautan lainnya"><a href="{{base}}/">Kembali ke Beranda</a><a href="{{base}}/emergency">Kontak Darurat</a></nav>
+    </div>
+    {{template "auth_hero" .}}
+  </div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

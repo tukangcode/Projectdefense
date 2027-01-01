@@ -1,0 +1,45 @@
+{{define "page_admin_reports.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <header class="admin-page-head"><div><p class="admin-eyebrow">Moderasi dan publikasi</p><h1>Kelola laporan</h1><p><strong>{{.Total}}</strong> laporan sesuai filter saat ini.</p></div><a href="{{base}}/admin/reports/new" class="btn admin-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah laporan</a></header>
+  {{if gt .PendingCount 0}}<a href="{{base}}/admin/reports?status=belum_diverifikasi" class="admin-moderation-callout"><span><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><strong>{{.PendingCount}} laporan menunggu moderasi</strong><small>Periksa laporan, foto, dan pin sebelum menyetujui atau menolak.</small></div><i class="bi bi-arrow-right" aria-hidden="true"></i></a>{{end}}
+  <form class="admin-filter-bar" method="GET">
+    <div class="admin-filter-search"><label for="reportSearch">Pencarian</label><input id="reportSearch" class="form-control" name="search" value="{{.FilterSearch}}" placeholder="Judul, deskripsi, atau lokasi"></div>
+    <div><label for="reportStatus">Status</label><select id="reportStatus" name="status" class="form-select"><option value="">Semua status</option>{{range $k := .StatusOrder}}<option value="{{$k}}" {{if eq $.FilterStatus $k}}selected{{end}}>{{index $.Statuses $k}}</option>{{end}}</select></div>
+    <div><label for="reportRegion">Wilayah</label><select id="reportRegion" name="region" class="form-select" data-searchable><option value="">Semua wilayah</option>{{range .Regions}}<option value="{{.}}" {{if eq $.FilterRegion .}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+    <div><label for="reportCategory">Kategori</label><select id="reportCategory" name="category" class="form-select"><option value="0">Semua kategori</option>{{range .Categories}}<option value="{{.ID}}" {{if eq $.FilterCategory .ID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+    <div class="admin-filter-actions"><button class="btn admin-primary">Terapkan</button><a href="{{base}}/admin/reports" class="btn admin-secondary">Reset</a></div>
+  </form>
+  <section class="admin-panel" aria-label="Daftar laporan">
+    <div class="table-responsive admin-table-wrap" tabindex="0" role="region" aria-label="Tabel laporan"><table class="table mb-0 align-middle">
+      <thead><tr><th>Judul</th><th>Kategori</th><th>Wilayah</th><th>Status</th><th>Waktu</th><th><span class="visually-hidden">Tindakan</span></th></tr></thead>
+      <tbody>{{range .Reports}}<tr class="{{if eq .Status "belum_diverifikasi"}}admin-pending-row{{end}}">
+        <td class="admin-title-cell">{{.Title}}{{if eq .Status "belum_diverifikasi"}}<div class="admin-reporter"><i class="bi bi-person" aria-hidden="true"></i> {{if .ReporterName}}{{.ReporterName}}{{else}}Tanpa nama{{end}}{{if .ReporterContact}} · {{.ReporterContact}}{{end}}{{if .Source}} · {{.Source}}{{end}}</div>{{end}}</td>
+        <td><span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span></td><td>{{.Region}}</td><td><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span></td><td class="small">{{formatDT .IncidentTime}}</td>
+        <td><div class="admin-row-actions">
+          {{if eq .Status "belum_diverifikasi"}}
+          <a class="btn btn-sm admin-secondary" href="{{base}}/admin/reports/{{.ID}}/edit" aria-label="Periksa {{.Title}}">Periksa</a>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/approve"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-success" aria-label="Setujui {{.Title}}">Setujui</button></form>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/reject" data-confirm="Tolak dan hapus laporan {{.Title}} beserta fotonya? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-outline-danger" aria-label="Tolak dan hapus {{.Title}}">Tolak</button></form>
+          {{else}}
+          <a class="btn btn-sm admin-secondary" href="{{base}}/admin/reports/{{.ID}}/edit" aria-label="Edit {{.Title}}">Edit</a>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/delete" data-confirm="Hapus laporan {{.Title}}? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus {{.Title}}">Hapus</button></form>
+          {{end}}
+        </div></td>
+      </tr>{{else}}<tr><td colspan="6" class="admin-empty">Tidak ada laporan yang cocok dengan filter.</td></tr>{{end}}</tbody>
+    </table></div>
+  </section>
+  {{if gt .Pages 1}}<nav class="admin-pagination" aria-label="Navigasi halaman laporan"><ul class="pagination pagination-sm mb-0">
+    {{if gt .Page 1}}<li class="page-item"><a class="page-link" href="?{{querySet .Query "page" (sub .Page 1 | printf "%d")}}" aria-label="Halaman sebelumnya">Sebelumnya</a></li>{{end}}
+    {{range $i := pageWindow .Page .Pages}}<li class="page-item {{if eq $.Page $i}}active{{end}}"><a class="page-link" href="?{{querySet $.Query "page" (printf "%d" $i)}}" {{if eq $.Page $i}}aria-current="page"{{end}}>{{$i}}</a></li>{{end}}
+    {{if lt .Page .Pages}}<li class="page-item"><a class="page-link" href="?{{querySet .Query "page" (add .Page 1 | printf "%d")}}" aria-label="Halaman berikutnya">Berikutnya</a></li>{{end}}
+  </ul></nav>{{end}}
+</main></div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

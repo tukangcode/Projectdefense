@@ -1,0 +1,91 @@
+{{define "page_admin_facility_form.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3">{{if .IsEdit}}Edit{{else}}Tambah{{end}} Fasilitas</h1>
+  <form method="POST" enctype="multipart/form-data" action="{{base}}{{if .IsEdit}}/admin/facilities/{{.Facility.ID}}{{else}}/admin/facilities/new{{end}}">
+    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+          <div class="mb-3"><label class="form-label" for="facilityName">Nama</label><input id="facilityName" name="name" class="form-control" required value="{{.Facility.Name}}"></div>
+          <div class="mb-3"><label class="form-label" for="facilityType">Tipe</label>
+            <select id="facilityType" name="type" class="form-select" required>{{range $k,$v := .FacilityTypes}}<option value="{{$k}}" {{if eq $.Facility.Type $k}}selected{{end}}>{{$v}}</option>{{end}}</select>
+          </div>
+          <div class="mb-3"><label class="form-label" for="regionSelect">Wilayah</label>
+            <div class="input-group">
+              <select name="region" id="regionSelect" class="form-select" data-searchable required>{{range .Regions}}<option value="{{.}}" {{if eq $.Facility.Region .}}selected{{end}}>{{.}}</option>{{end}}</select>
+              <button type="button" class="btn btn-outline-secondary" id="btnRegionFromPin" title="Deteksi wilayah dari pin">Deteksi</button>
+            </div>
+            <div class="form-check mt-1">
+              <input class="form-check-input" type="checkbox" name="auto_region" value="1" id="autoRegion" {{if not .IsEdit}}checked{{end}}>
+              <label class="form-check-label small" for="autoRegion">Otomatis dari pin saat simpan</label>
+            </div>
+          </div>
+          <div class="mb-3"><label class="form-label" for="facilityAddress">Alamat</label><input id="facilityAddress" name="address" class="form-control" value="{{.Facility.Address}}"></div>
+          <div class="mb-3"><label class="form-label" for="facilityPhone">Telepon</label><input id="facilityPhone" name="phone" type="tel" class="form-control" value="{{.Facility.Phone}}"></div>
+          <div class="mb-3"><label class="form-label" for="facilityDescription">Deskripsi</label><textarea id="facilityDescription" name="description" class="form-control" rows="3">{{.Facility.Description}}</textarea></div>
+          <div class="mb-3"><label class="form-label" for="facilityIcon">Ikon (Bootstrap Icons tanpa bi-)</label><input id="facilityIcon" name="icon" class="form-control" value="{{.Facility.Icon}}"></div>
+          <div class="mb-3"><label class="form-label" for="facilityPhoto">Foto</label><input id="facilityPhoto" type="file" name="photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+            {{if .Facility.PhotoPath}}
+            <div class="mt-2"><img src="{{base}}/{{.Facility.PhotoPath}}" alt="Foto {{.Facility.Name}}" style="max-height:120px" class="rounded"></div>
+            <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_photo" value="1" id="rmPhoto"><label for="rmPhoto" class="form-check-label">Hapus foto</label></div>
+            {{end}}
+          </div>
+          <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" {{if .Facility.IsActive}}checked{{end}}><label for="act" class="form-check-label">Aktif</label></div>
+        </div></div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="form-label mb-0">Pin Lokasi</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" id="btnPickerLocate" aria-label="Gunakan lokasi saya"><i class="bi bi-crosshair" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="btnPickerSat" aria-pressed="false">Satelit</button>
+            </div>
+          </div>
+          <div id="mapPicker"></div>
+          <div class="row g-2 mt-2">
+            <div class="col-6"><label class="form-label small" for="lat">Latitude</label><input id="lat" name="latitude" type="number" step="any" min="-90" max="90" class="form-control" required value="{{.Facility.Latitude}}"></div>
+            <div class="col-6"><label class="form-label small" for="lng">Longitude</label><input id="lng" name="longitude" type="number" step="any" min="-180" max="180" class="form-control" required value="{{.Facility.Longitude}}"></div>
+          </div>
+          <button class="btn btn-dark w-100 mt-3">Simpan</button>
+          <a href="{{base}}/admin/facilities" class="btn btn-outline-secondary w-100 mt-2">Batal</a>
+        </div></div>
+      </div>
+    </div>
+  </form>
+</main></div></div>
+{{template "foot_map" .}}
+<script>
+initMapPicker('lat','lng','mapPicker',{locateBtn:'btnPickerLocate',satBtn:'btnPickerSat'});
+(function () {
+  var btn = document.getElementById('btnRegionFromPin');
+  var sel = document.getElementById('regionSelect');
+  if (!btn || !sel) return;
+  btn.addEventListener('click', function () {
+    var lat = document.getElementById('lat').value;
+    var lng = document.getElementById('lng').value;
+    btn.disabled = true;
+    fetch('{{base}}/admin/api/resolve-region?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        btn.disabled = false;
+        if (d.ok && d.region) {
+          sel.value = d.region;
+          btn.textContent = '✓ ' + d.region;
+        } else {
+          btn.textContent = 'Tidak ada poligon';
+          setTimeout(function () { btn.textContent = 'Deteksi'; }, 2500);
+        }
+      })
+      .catch(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body></html>
+{{end}}

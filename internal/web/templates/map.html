@@ -1,0 +1,73 @@
+{{define "map.html"}}
+<!DOCTYPE html>
+<html lang="id" data-type="software" data-radius="soft" data-buttons="tonal">
+<head>
+  {{template "head_map" .}}
+  <title>Peta Kejadian | {{.AppName}}</title>
+  <meta name="description" content="Peta interaktif laporan kejadian, fasilitas, wilayah, dan area khusus di Kutai Kartanegara.">
+  <meta name="page-type" content="software"><meta name="site-kind" content="software">
+</head>
+<body class="map-modern">
+{{template "nav_public" .}}
+<main id="konten" class="map-workspace" tabindex="-1">
+  <aside id="mapFilters" class="map-filter-panel collapse d-lg-flex" aria-labelledby="map-title">
+    <button class="map-filter-close d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mapFilters" aria-controls="mapFilters" aria-expanded="true" aria-label="Tutup filter peta"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <div class="map-sidebar-head">
+      <p class="modern-card-label">Operasional {{.AppName}}</p>
+      <h1 id="map-title">Peta kejadian</h1>
+    </div>
+    <div class="map-live-summary">
+      <div><strong id="reportCount">0</strong><span>kejadian</span></div>
+      <span class="map-live-state"><span id="liveDot" class="live-dot"></span><span id="liveStatus">live</span></span>
+    </div>
+    <div id="hazardStatusBar" class="map-hazard-bar" aria-label="Pantauan cuaca, udara, dan bahaya otomatis" hidden></div>
+    <details class="map-advanced map-feed-filters">
+      <summary><i class="bi bi-funnel" aria-hidden="true"></i> Filter peta <i class="bi bi-chevron-down ms-auto" aria-hidden="true"></i></summary>
+      <form id="mapFilterForm" class="map-filter-form">
+      <div class="map-filter-grid">
+        <div><label for="filterRegion">Wilayah</label><select id="filterRegion" name="region" class="form-select" data-searchable><option value="">Semua wilayah</option>{{range .Regions}}<option value="{{.}}" {{if eq $.Filters.Region .}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+        <div><label for="filterCategory">Kategori</label><select id="filterCategory" name="category" class="form-select"><option value="0">Semua kategori</option>{{range .Categories}}<option value="{{.ID}}" {{if eq $.Filters.CategoryID .ID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+        <div><label for="filterStatus">Status</label><select id="filterStatus" name="status" class="form-select"><option value="">Semua status</option>{{range $k := .StatusOrder}}<option value="{{$k}}" {{if eq $.Filters.Status $k}}selected{{end}}>{{index $.Statuses $k}}</option>{{end}}</select><small id="statusHint" class="map-status-hint" hidden>Status Selesai otomatis mengaktifkan laporan selesai.</small></div>
+        <div><label for="filterZone">Zona operasional</label><select id="filterZone" name="zone" class="form-select"><option value="">Semua zona</option>{{range .Zones}}<option value="{{.ID}}" {{if eq $.Filters.ZoneID .ID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+        <div><label for="filterFacility">Jenis fasilitas</label><select id="filterFacility" name="facility_type" class="form-select"><option value="">Semua fasilitas</option>{{range $k,$v := .FacilityTypes}}<option value="{{$k}}" {{if eq $.Filters.FacilityType $k}}selected{{end}}>{{$v}}</option>{{end}}</select></div>
+        <div><label for="filterDate">Tanggal kejadian</label><input id="filterDate" type="date" name="incident_date" class="form-control" value="{{.Filters.IncidentDate}}"></div>
+        <div><label for="eventWindow">Rentang waktu</label><select name="event_window" class="form-select" id="eventWindow" {{if .Filters.IncidentDate}}disabled{{end}}>{{range $k,$v := .EventWindowLabels}}<option value="{{$k}}" {{if eq $.Filters.EventWindow $k}}selected{{end}}>{{$v}}</option>{{end}}</select><small>Default 1 tahun untuk data historis.</small></div>
+        <div class="form-check form-switch map-completed"><input class="form-check-input" type="checkbox" name="show_completed" value="1" id="showCompleted" {{if .Filters.ShowCompleted}}checked{{end}}><label class="form-check-label" for="showCompleted">Tampilkan laporan selesai</label></div>
+      </div>
+      <div class="map-filter-actions"><button type="submit" class="btn modern-btn-primary">Terapkan filter</button><a href="{{base}}/map" class="btn modern-btn-secondary">Reset</a></div>
+      </form>
+      <details class="map-legend"><summary>Legenda kategori</summary><div>{{range .Categories}}<span><i class="legend-dot" style="background:{{.Color}}"></i>{{.Name}}</span>{{end}}</div></details>
+    </details>
+
+    <div class="event-feed-wrap">
+      <p class="event-feed-label">Umpan kejadian <span class="event-feed-cap">120 terbaru</span></p>
+      <ol id="eventFeed" class="event-feed" aria-label="Umpan kejadian terbaru"></ol>
+      <div id="feedEmpty" class="event-feed-empty" hidden>Belum ada kejadian pada filter ini.</div>
+    </div>
+    <div class="map-sidebar-foot"><span>Diperbarui <span id="lastUpdated">—</span></span><button type="button" id="btnLocate" class="js-locate" aria-label="Temukan lokasi saya"><i class="bi bi-crosshair" aria-hidden="true"></i> Lokasi saya</button></div>
+  </aside>
+
+  <section class="map-stage" aria-label="Peta operasional">
+    <div class="map-mobile-bar">
+      <div><strong><span data-report-count>0</span> kejadian</strong><span>Kutai Kartanegara</span></div>
+      <button class="btn modern-btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mapFilters" aria-controls="mapFilters" aria-expanded="false"><i class="bi bi-funnel" aria-hidden="true"></i> Filter peta</button>
+    </div>
+    <div id="mapPublic" role="region" aria-label="Peta interaktif laporan dan fasilitas"></div>
+    <button type="button" class="map-locate-floating js-locate" aria-label="Temukan lokasi saya"><i class="bi bi-crosshair" aria-hidden="true"></i><span>Lokasi saya</span></button>
+    <div id="mapLocationStatus" class="map-location-status" role="status" aria-live="polite" hidden></div>
+    <div id="mapEmpty" class="map-empty" role="status" hidden><i class="bi bi-search" aria-hidden="true"></i><span id="mapEmptyText"></span><a href="{{base}}/map">Reset filter</a></div>
+    <div id="mapError" class="map-error" role="alert" hidden><span id="mapErrorText">Data peta tidak dapat dimuat. Data terakhir yang berhasil tetap ditampilkan.</span><button type="button" id="mapRetry">Coba lagi</button></div>
+    <div id="mapAnnouncer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="mapToast" class="kcd-toast" role="status" aria-live="polite"></div>
+  </section>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script>
+window.MAP_POLL_SECONDS = {{.PollSeconds}};
+window.MAP_INITIAL_QS = {{.InitialQueryJSON}};
+</script>
+<script src="{{asset "js/map.js"}}"></script>
+</body>
+</html>
+{{end}}

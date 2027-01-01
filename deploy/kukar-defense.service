@@ -1,0 +1,42 @@
+[Unit]
+Description=Kukar Civil Defense (KCD) — emergency map for Kutai Kartanegara
+Documentation=https://github.com/kukar/civil-defense
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kcd
+Group=kcd
+WorkingDirectory=/opt/kcd
+
+# Secrets live in this file (0600, owned by kcd). Never commit it.
+EnvironmentFile=/opt/kcd/.env
+Environment=APP_ENV=production
+
+ExecStart=/opt/kcd/kukar-defense-linux
+Restart=always
+RestartSec=3
+# Give SQLite time to finish a write before SIGKILL.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+# --- hardening (2 CPU / 2 GB VPS) ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/kcd/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=700M
+CPUQuota=150%
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kcd
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,63 @@
+Komodos — Civil Defense (Pertahanan Sipil) Edisi Kutai Kartanegara
+=====================================================================
+
+Masih dalam pengerjaan. Sebuah sistem pertahanan sipil berbasis crowdsourcing —
+informasi keselamatan dibangun oleh warga, untuk warga.
+
+CARA KERJA: CROWDSOURCED INTELLIGENCE
+--------------------------------------
+Kejadian dilaporkan langsung dari masyarakat dan jaringan organisasi —
+internal kepolisian, TNI, LSM, jurnalis, intel lapangan, driver ojol/komunitas,
+hingga warga biasa. Setiap laporan DIVERIFIKASI PETUGAS SEBELUM PUBLIK, jadi
+peta yang tampil adalah informasi yang bisa dipercaya, bukan rumor.
+
+FITUR UNIK
+----------
+
+1. AREA SPESIAL — membaca kota lapisan demi lapisan
+   - Area Gang   : pemetaan gang/ggd yang sulit dijangkau kendaraan besar;
+                   penting untuk respons darurat
+   - Area Risiko : titik kerawanan terdokumentasi — konflik, kriminalitas,
+                   rawan bencana
+   - Area Potensi Ekonomi (Hub Zona) : pasar, pusat distribusi, UMKM;
+                   info logistik & keselamatan ekonomi warga
+
+2. RING PERTAHANAN & ZONA AMAN
+   - Informasi area kota yang aman vs. rawan saat krisis
+   - Zona aman untuk evakuasi, titik kumpul, dan jalur keluar
+   - Setiap warga tahu ke mana harus lari SEBELUM sesuatu terjadi
+
+3. PATTERN ANALYSIS — melihat yang tak terlihat
+   Banyak kebakaran tiba-tiba? Laporan serupa berulang di area yang sama?
+   Sistem menganalisis pola dari seluruh laporan dan menghasilkan ringkasan
+   analisis — membantu memahami apa yang sebenarnya terjadi, bukan hanya
+   apa yang terlihat. Bencana yang "tiba-tiba" biasanya punya pola yang
+   datang lebih dulu.
+
+4. PENDAFTARAN VIA KALIMAT KUNCI (PASSPHRASE LATIN)
+   Pendaftaran akun lewat "upacara" kalimat kunci — sistem menampilkan
+   frasa Latin acak beserta terjemahannya (harapan, ketahanan, martabat,
+   tanggung jawab) dan pendaftar harus mengetik ulang persis.
+   Anti-bot, anti-akun palsu, dan menjadi ritual yang memberi makna:
+   jadi bagian KCD adalah pilihan yang sadar, bukan sekadar klik daftar.
+
+5. AMBER ALERT (RENCANA)
+   Pesan massal untuk kasus anak hilang/diculik — nama, deskripsi, dan
+   lokasi terakhir disebar cepat ke seluruh pengguna. Menit-menit pertama
+   adalah yang paling menentukan.
+
+TO DO
+-----
+- PWA / APK         : pasang di Android/iOS seperti aplikasi biasa
+- Push notification : peringatan langsung ke perangkat, tanpa buka aplikasi
+- Dan masih banyak lagi.
+
+KENAPA INI PENTING
+------------------
+Sistem pertahanan sipil modern tidak dibangun oleh satu lembaga saja —
+ia dibangun oleh jaringan. Komodos ingin jadi infrastruktur informasi
+tersebut untuk Kutai Kartanegara: transparan, tervalidasi, dan dimiliki
+bersama.
+
+KCD — Kukar Civil Defense.
+Pantau, laporkan, lindungi.

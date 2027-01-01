@@ -1,0 +1,124 @@
+{{define "page_admin_report_form.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <header class="admin-page-head"><div><p class="admin-eyebrow">{{if .IsEdit}}Periksa dan perbarui{{else}}Input petugas{{end}}</p><h1>{{if .IsEdit}}Edit laporan{{else}}Tambah laporan{{end}}</h1><p>{{if .IsEdit}}Tinjau informasi, bukti, dan lokasi sebelum menyimpan perubahan.{{else}}Lengkapi detail kejadian dan tentukan lokasinya.{{end}}</p></div><a href="{{base}}/admin/reports" class="btn admin-secondary">Kembali</a></header>
+  {{if and .IsEdit (eq .Report.Status "belum_diverifikasi")}}<section class="admin-inspection" aria-labelledby="inspection-title"><h2 id="inspection-title">Data pelapor</h2><dl><div><dt>Nama</dt><dd>{{if .Report.ReporterName}}{{.Report.ReporterName}}{{else}}Tidak dicantumkan{{end}}</dd></div><div><dt>Kontak</dt><dd>{{if .Report.ReporterContact}}{{.Report.ReporterContact}}{{else}}Tidak dicantumkan{{end}}</dd></div><div><dt>Sumber</dt><dd>{{if .Report.Source}}{{.Report.Source}}{{else}}Formulir warga{{end}}</dd></div></dl></section>{{end}}
+  <form method="POST" enctype="multipart/form-data" action="{{base}}{{if .IsEdit}}/admin/reports/{{.Report.ID}}{{else}}/admin/reports/new{{end}}">
+    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+          <div class="mb-3"><label class="form-label" for="reportTitle">Judul</label><input id="reportTitle" name="title" class="form-control" required maxlength="255" value="{{.Report.Title}}"></div>
+          <div class="mb-3"><label class="form-label" for="reportCategory">Kategori</label>
+            <select id="reportCategory" name="category_id" class="form-select" required data-radius-target="reportRadiusWrap">
+              <option value="">Pilih</option>
+              {{range .Categories}}<option value="{{.ID}}" data-slug="{{.Slug}}" {{if eq $.Report.CategoryID .ID}}selected{{end}}>{{.Name}}{{if .DefaultTTLHours}} (TTL {{.DefaultTTLHours}}j){{end}}</option>{{end}}
+            </select>
+          </div>
+          <div class="mb-3 d-none" id="reportRadiusWrap">
+            <label class="form-label" for="reportRadius">Radius pencarian dari lokasi terakhir (mil)</label>
+            <select id="reportRadius" name="radius_miles" class="form-select">
+              <option value="">— Pilih radius —</option>
+              {{range radiusOptions}}<option value="{{.}}" {{if radiusSelected $.Report.RadiusMiles .}}selected{{end}}>{{.}} mil</option>{{end}}
+            </select>
+            <div class="form-text">Hanya untuk Amber Alert anak hilang.</div>
+          </div>
+          <div class="mb-3"><label class="form-label" for="reportDescription">Deskripsi</label><textarea id="reportDescription" name="description" class="form-control" rows="4">{{.Report.Description}}</textarea></div>
+          <div class="mb-3"><label class="form-label" for="reportLocation">Nama Lokasi</label><input id="reportLocation" name="location_name" class="form-control" value="{{.Report.LocationName}}"></div>
+          <div class="row g-2">
+            <div class="col-md-6"><label class="form-label" for="regionSelect">Wilayah</label>
+              <div class="input-group">
+                <select name="region" id="regionSelect" class="form-select" data-searchable required>{{range .Regions}}<option value="{{.}}" {{if eq $.Report.Region .}}selected{{end}}>{{.}}</option>{{end}}</select>
+                <button type="button" class="btn btn-outline-secondary" id="btnRegionFromPin" title="Deteksi wilayah dari pin">Deteksi</button>
+              </div>
+              <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox" name="auto_region" value="1" id="autoRegion" {{if not .IsEdit}}checked{{end}}>
+                <label class="form-check-label small" for="autoRegion">Otomatis dari pin saat simpan</label>
+              </div>
+            </div>
+            <div class="col-md-6"><label class="form-label" for="reportStatus">Status</label>
+              <select id="reportStatus" name="status" class="form-select">{{range $k := .StatusOrder}}<option value="{{$k}}" {{if eq $.Report.Status $k}}selected{{end}}>{{index $.Statuses $k}}</option>{{end}}</select>
+            </div>
+          </div>
+          <div class="row g-2 mt-1">
+            <div class="col-md-6"><label class="form-label" for="reportZone">Zona</label>
+              <select id="reportZone" name="zone_id" class="form-select">
+                <option value="">Auto (dari pin)</option>
+                {{range .Zones}}<option value="{{.ID}}" {{if eq $.SelectedZoneID .ID}}selected{{end}}>{{.Name}}</option>{{end}}
+              </select>
+            </div>
+            <div class="col-md-6"><label class="form-label" for="reportExpires">Kadaluarsa (opsional)</label>
+              <input id="reportExpires" type="datetime-local" name="expires_at" class="form-control" value="{{.Report.ExpiresAt}}">
+              <div class="form-text">Kosongkan = pakai TTL kategori (jika ada)</div>
+            </div>
+          </div>
+          <div class="mb-3 mt-3"><label class="form-label" for="reportIncidentTime">Waktu Kejadian</label>
+            <input id="reportIncidentTime" type="datetime-local" name="incident_time" class="form-control" required value="{{.Report.IncidentTime}}">
+          </div>
+          <div class="mb-3"><label class="form-label" for="reportSource">Sumber</label><input id="reportSource" name="source" class="form-control" value="{{.Report.Source}}"></div>
+          <div class="mb-3"><label class="form-label" for="reportPhoto">Foto</label><input id="reportPhoto" type="file" name="photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+            {{if .Report.PhotoPath}}<figure class="admin-current-photo"><img src="{{base}}/{{.Report.PhotoPath}}" alt="Foto laporan {{.Report.Title}}"><figcaption>Foto saat ini</figcaption></figure><div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_photo" value="1" id="rmPhoto"><label for="rmPhoto" class="form-check-label">Hapus foto lama</label></div>{{end}}
+          </div>
+          {{range $i, $v := .ReferenceLinkFields}}
+          <div class="mb-2"><label class="form-label small" for="referenceLink{{add $i 1}}">Link referensi #{{add $i 1}}</label><input id="referenceLink{{add $i 1}}" type="url" name="reference_link_{{add $i 1}}" class="form-control form-control-sm" value="{{$v}}"></div>
+          {{end}}
+          {{range $i, $v := .ImageLinkFields}}
+          <div class="mb-2"><label class="form-label small" for="imageLink{{add $i 1}}">Link gambar #{{add $i 1}}</label><input id="imageLink{{add $i 1}}" type="url" name="image_link_{{add $i 1}}" class="form-control form-control-sm" value="{{$v}}"></div>
+          {{end}}
+        </div></div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Pin Lokasi</label>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" id="btnPickerLocate" aria-label="Gunakan lokasi saya"><i class="bi bi-crosshair" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="btnPickerSat" aria-pressed="false">Satelit</button>
+            </div>
+          </div>
+          <div id="mapPicker"></div>
+          <div class="row g-2 mt-2">
+            <div class="col-6"><label for="lat" class="form-label small">Latitude</label><input id="lat" name="latitude" type="number" step="any" min="-90" max="90" class="form-control" required value="{{if .Report.Latitude}}{{.Report.Latitude}}{{else}}-0.4029{{end}}"></div>
+            <div class="col-6"><label for="lng" class="form-label small">Longitude</label><input id="lng" name="longitude" type="number" step="any" min="-180" max="180" class="form-control" required value="{{if .Report.Longitude}}{{.Report.Longitude}}{{else}}116.9909{{end}}"></div>
+          </div>
+          <button class="btn btn-dark w-100 mt-3">Simpan</button>
+          <a href="{{base}}/admin/reports" class="btn btn-outline-secondary w-100 mt-2">Batal</a>
+        </div></div>
+      </div>
+    </div>
+  </form>
+</main></div></div>
+{{template "foot_map" .}}
+<script>
+initMapPicker('lat','lng','mapPicker',{locateBtn:'btnPickerLocate',satBtn:'btnPickerSat'});
+(function () {
+  var btn = document.getElementById('btnRegionFromPin');
+  var sel = document.getElementById('regionSelect');
+  if (!btn || !sel) return;
+  btn.addEventListener('click', function () {
+    var lat = document.getElementById('lat').value;
+    var lng = document.getElementById('lng').value;
+    btn.disabled = true;
+    fetch('{{base}}/admin/api/resolve-region?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        btn.disabled = false;
+        if (d.ok && d.region) {
+          sel.value = d.region;
+          btn.textContent = '✓ ' + d.region;
+        } else {
+          btn.textContent = 'Tidak ada poligon';
+          setTimeout(function () { btn.textContent = 'Deteksi'; }, 2500);
+        }
+      })
+      .catch(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body></html>
+{{end}}

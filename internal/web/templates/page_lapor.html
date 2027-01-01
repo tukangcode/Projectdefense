@@ -1,0 +1,209 @@
+{{define "page_lapor.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title>
+</head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4" tabindex="-1">
+
+  <div class="lapor-hero p-4 mb-4">
+    <h1 class="fw-bold mb-1"><i class="bi bi-megaphone-fill text-warning"></i> Lapor Kejadian</h1>
+    <p class="mb-0 text-white-50">Sampaikan kejadian di sekitar Anda. Laporan diperiksa admin dulu
+      sebelum tampil di peta publik.</p>
+    <div class="lapor-emergency mt-2 small">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      Keadaan darurat yang mengancam nyawa? <a href="{{base}}/emergency">Hubungi nomor darurat</a> lebih dulu,
+      jangan menunggu laporan ini diverifikasi.
+    </div>
+    <p class="mb-0 mt-2 small text-white-50">
+      <i class="bi bi-person-circle"></i> Masuk sebagai <strong class="text-white">{{.Username}}</strong>
+      &middot; laporan tercatat atas nama akun ini
+    </p>
+  </div>
+
+  {{if .Submitted}}
+  <div class="alert alert-success" role="status">
+    <h2 class="h6 fw-bold mb-1"><i class="bi bi-check-circle-fill"></i> Laporan terkirim</h2>
+    <p class="mb-1">Laporan Anda masuk antrean moderasi dengan status
+      <strong>Belum Diverifikasi</strong> dan <strong>belum terlihat di peta publik</strong>.
+      Petugas akan memeriksanya; setelah disetujui laporan otomatis muncul di peta.</p>
+    <p class="mb-0">
+      <a href="{{base}}/map" class="alert-link">Pantau peta publik</a> &middot;
+      <a href="{{base}}/lapor" class="alert-link">Kirim laporan lain</a>
+    </p>
+  </div>
+  {{end}}
+
+  {{if .Errors.general}}<div class="alert alert-danger" role="alert">{{.Errors.general}}</div>{{end}}
+
+  <form method="POST" action="{{base}}/lapor" enctype="multipart/form-data" id="laporForm" aria-describedby="laporHelp">
+    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+
+    {{/* Honeypot — hidden from humans, bots fill it in. */}}
+    <div style="position:absolute;left:-9999px" aria-hidden="true">
+      <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-lg-7">
+        <section class="card border-0 shadow-sm lapor-section" aria-labelledby="laporSecIncident">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-3 lapor-sec-title" id="laporSecIncident">
+              <span class="lapor-sec-num" aria-hidden="true">1</span> Kejadian
+            </h2>
+
+            <div class="mb-3">
+              <label class="form-label" for="laporTitle">Judul kejadian <span class="text-danger">*</span></label>
+              <input id="laporTitle" name="title" class="form-control {{if .Errors.title}}is-invalid{{end}}" maxlength="160" required
+                     aria-describedby="laporTitleHelp"
+                     placeholder="mis. Pohon tumbang menutup Jalan Soekarno-Hatta" value="{{.Form.title}}">
+              <div id="laporTitleHelp" class="form-text">Satu kalimat singkat yang menjelaskan kejadian.</div>
+              {{if .Errors.title}}<div class="invalid-feedback">{{.Errors.title}}</div>{{end}}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="laporCategory">Kategori <span class="text-danger">*</span></label>
+              <select id="laporCategory" name="category_id" class="form-select {{if .Errors.category_id}}is-invalid{{end}}" required data-radius-target="laporRadiusWrap">
+                <option value="">— Pilih kategori —</option>
+                {{range .Categories}}<option value="{{.ID}}" data-slug="{{.Slug}}" {{if eq $.Form.category_id (printf "%d" .ID)}}selected{{end}}>{{.Name}}</option>{{end}}
+              </select>
+              {{if .Errors.category_id}}<div class="invalid-feedback">{{.Errors.category_id}}</div>{{end}}
+            </div>
+
+            <div class="mb-3 d-none" id="laporRadiusWrap">
+              <label class="form-label" for="laporRadius">Radius pencarian dari lokasi terakhir <span class="text-danger">*</span></label>
+              <select id="laporRadius" name="radius_miles" class="form-select {{if .Errors.radius_miles}}is-invalid{{end}}">
+                <option value="">— Pilih radius —</option>
+                {{range radiusOptions}}<option value="{{.}}" {{if radiusSelectedStr (index $.Form "radius_miles") .}}selected{{end}}>{{.}} mil</option>{{end}}
+              </select>
+              <div class="form-text">Perkiraan jarak jangkauan pencarian dari titik terakhir anak terlihat.</div>
+              {{if .Errors.radius_miles}}<div class="invalid-feedback">{{.Errors.radius_miles}}</div>{{end}}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="laporDescription">Deskripsi</label>
+              <textarea id="laporDescription" name="description" class="form-control {{if .Errors.description}}is-invalid{{end}}" rows="4"
+                        maxlength="2000" aria-describedby="laporDescHelp"
+                        placeholder="Apa yang terjadi, seberapa parah, butuh bantuan apa…">{{.Form.description}}</textarea>
+              <div id="laporDescHelp" class="form-text">Maksimal 2000 karakter.</div>
+              {{if .Errors.description}}<div class="invalid-feedback">{{.Errors.description}}</div>{{end}}
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label" for="laporIncidentTime">Waktu kejadian</label>
+                <input id="laporIncidentTime" type="datetime-local" name="incident_time" class="form-control" value="{{.Form.incident_time}}">
+                <div class="form-text">Kosongkan bila kejadian masih berlangsung / baru saja.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="laporPhoto">Foto (opsional)</label>
+                <input id="laporPhoto" type="file" name="photo" class="form-control {{if .Errors.photo}}is-invalid{{end}}"
+                       accept="image/jpeg,image/png,image/webp" aria-describedby="laporPhotoHelp">
+                <div id="laporPhotoHelp" class="form-text">JPG/PNG/WEBP, maks 2MB. Foto otomatis diperkecil.</div>
+                {{if .Errors.photo}}<div class="invalid-feedback">{{.Errors.photo}}</div>{{end}}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm lapor-section mt-4" aria-labelledby="laporSecContact">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-1 lapor-sec-title" id="laporSecContact">
+              <span class="lapor-sec-num" aria-hidden="true">3</span> Kontak Anda (opsional)
+            </h2>
+            <p class="small text-muted mb-3">Tidak dipublikasikan — hanya untuk admin menghubungi Anda bila perlu.</p>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label" for="laporReporterName">Nama pelapor</label>
+                <input id="laporReporterName" name="reporter_name" class="form-control {{if .Errors.reporter_name}}is-invalid{{end}}"
+                       maxlength="100" value="{{.Form.reporter_name}}">
+                {{if .Errors.reporter_name}}<div class="invalid-feedback">{{.Errors.reporter_name}}</div>{{end}}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="laporReporterContact">Nomor HP / email</label>
+                <input id="laporReporterContact" name="reporter_contact" class="form-control {{if .Errors.reporter_contact}}is-invalid{{end}}"
+                       maxlength="100" aria-describedby="laporContactHelp" value="{{.Form.reporter_contact}}">
+                <div id="laporContactHelp" class="form-text">mis. 0812… atau nama@email.id</div>
+                {{if .Errors.reporter_contact}}<div class="invalid-feedback">{{.Errors.reporter_contact}}</div>{{end}}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-5">
+        <section class="card border-0 shadow-sm lapor-section" aria-labelledby="laporSecLocation">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-3 lapor-sec-title" id="laporSecLocation">
+              <span class="lapor-sec-num" aria-hidden="true">2</span> Lokasi
+            </h2>
+
+            <div class="mb-3">
+              <label class="form-label" for="laporLocation">Nama lokasi</label>
+              <input id="laporLocation" name="location_name" class="form-control" maxlength="160"
+                     aria-describedby="laporLocHelp"
+                     placeholder="mis. Simpang Empat Tenggarong" value="{{.Form.location_name}}">
+              <div id="laporLocHelp" class="form-text">Nama jalan / titik terkenal di dekat lokasi.</div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold small">Tandai titik di peta <span class="text-danger">*</span></span>
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" id="btnLaporLocate" aria-label="Gunakan lokasi GPS saya">
+                  <i class="bi bi-crosshair" aria-hidden="true"></i><span class="visually-hidden">GPS</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnLaporSat" aria-pressed="false">Satelit</button>
+              </div>
+            </div>
+            <div id="laporMap"></div>
+            <div id="laporGeoStatus" class="form-text d-none" role="status" aria-live="polite"></div>
+            {{if .Errors.location}}<div class="text-danger small mt-2">{{.Errors.location}}</div>{{end}}
+            <div class="row g-2 mt-1">
+              <div class="col-6">
+                <label class="form-label small" for="laporLat">Latitude</label>
+                <input id="laporLat" name="latitude" form="laporForm" type="number" step="any" min="-90" max="90" class="form-control form-control-sm"
+                       aria-describedby="laporCoordHelp"
+                       value="{{if .Form.latitude}}{{.Form.latitude}}{{else}}-0.4029{{end}}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small" for="laporLng">Longitude</label>
+                <input id="laporLng" name="longitude" form="laporForm" type="number" step="any" min="-180" max="180" class="form-control form-control-sm"
+                       aria-describedby="laporCoordHelp"
+                       value="{{if .Form.longitude}}{{.Form.longitude}}{{else}}116.9909{{end}}" required>
+              </div>
+            </div>
+            <div id="laporCoordHelp" class="form-text mt-2">Klik peta untuk memindahkan pin, geser pin untuk koreksi,
+              atau ketik koordinat langsung — ketiganya selalu sinkron.</div>
+            <p class="small text-muted mb-0 mt-2">
+              Peta &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12">
+        <section class="card border-0 shadow-sm lapor-section" aria-labelledby="laporSecReview">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-1 lapor-sec-title" id="laporSecReview">
+              <span class="lapor-sec-num" aria-hidden="true">4</span> Tinjau dan kirim
+            </h2>
+            <p class="small text-muted">Kirim informasi yang sebenarnya. Laporan diperiksa petugas sebelum
+              dipublikasikan — pastikan judul, kategori, dan titik lokasi sudah benar.</p>
+            <button class="btn btn-danger fw-semibold lapor-submit" type="submit">
+              <i class="bi bi-send"></i> Kirim laporan
+            </button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </form>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script>
+initMapPicker('laporLat','laporLng','laporMap',{locateBtn:'btnLaporLocate',satBtn:'btnLaporSat',geoStatus:'laporGeoStatus'});
+</script>
+</body></html>
+{{end}}

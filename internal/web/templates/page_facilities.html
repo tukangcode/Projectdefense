@@ -1,0 +1,38 @@
+{{define "page_facilities.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <header class="public-page-header"><p class="modern-card-label">Layanan dan lokasi penting</p>
+    <h1 class="fw-bold">Fasilitas</h1>
+    <p>Temukan fasilitas publik dan layanan pendukung di Kutai Kartanegara.</p>
+  </header>
+  <div class="row g-3">
+    {{range .Facilities}}
+    {{if .IsActive}}
+    <div class="col-md-6 col-lg-4">
+       <article class="card directory-card h-100">
+         {{if .PhotoPath}}<img src="{{base}}/{{.PhotoPath}}" class="facility-thumb" alt="Foto {{.Name}}" loading="lazy">{{else}}<div class="facility-thumb facility-thumb-empty" aria-hidden="true"><i class="bi bi-building"></i></div>{{end}}
+         <div class="card-body d-flex flex-column">
+        <span class="badge kcd-category-badge align-self-start mb-3">{{facilityLabel .Type}}</span>
+        <h2 class="h5 fw-bold">{{.Name}}</h2>
+        <dl class="directory-meta mb-3">
+          <div><dt class="visually-hidden">Wilayah</dt><dd><i class="bi bi-geo-alt" aria-hidden="true"></i> {{.Region}}</dd></div>
+          {{if .Address}}<div><dt class="visually-hidden">Alamat</dt><dd>{{.Address}}</dd></div>{{end}}
+          {{if .Phone}}<div><dt class="visually-hidden">Telepon</dt><dd><a href="tel:{{.Phone}}">{{.Phone}}</a></dd></div>{{end}}
+        </dl>
+        <a href="{{base}}/facility/{{.ID}}" class="btn btn-outline-dark w-100 mt-auto" aria-label="Lihat detail {{.Name}}">Lihat detail</a>
+         </div>
+       </article>
+    </div>
+    {{end}}
+    {{else}}
+    <div class="col-12"><div class="kcd-empty-state"><i class="bi bi-geo-alt" aria-hidden="true"></i><h2 class="h5">Belum ada fasilitas</h2><p class="mb-0">Informasi fasilitas akan tampil di halaman ini.</p></div></div>
+    {{end}}
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_common" .}}
+</body></html>
+{{end}}

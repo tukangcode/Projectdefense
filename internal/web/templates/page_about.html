@@ -1,0 +1,32 @@
+{{define "page_about.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <article class="card public-prose-card"><div class="card-body p-4 p-md-5">
+    <figure class="about-hero">
+      <div class="about-hero-frame">
+        <img src="{{asset "img/hero-civil-defense.jpg"}}" alt="Warga penjaga komunitas — simbol harapan, ketangguhan, martabat, dan tanggung jawab" width="1280" height="723" loading="lazy">
+      </div>
+      <figcaption>Dari warga, untuk warga — dengan harapan, ketangguhan, martabat, dan tanggung jawab.</figcaption>
+    </figure>
+    <p class="modern-card-label">Tentang layanan</p>
+    <h1 class="h2 fw-bold">{{if .PageDoc}}{{.PageDoc.Title}}{{else}}Tentang {{.AppName}}{{end}}</h1>
+    {{if .BodyHTML}}
+    <div class="content-body mt-3">{{.BodyHTML}}</div>
+    {{else}}
+    <p class="text-secondary">{{.AppName}} menyajikan laporan kejadian, peta lokasi, fasilitas, dan kontak darurat untuk masyarakat Kutai Kartanegara. Laporan warga diperiksa petugas sebelum dipublikasikan.</p>
+    {{end}}
+    <section aria-labelledby="coverage-title"><h2 id="coverage-title" class="h5 fw-bold mt-4">Wilayah Cakupan</h2>
+      <ul class="public-tag-list">{{range .Regions}}<li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{.}}</li>{{end}}</ul>
+    </section>
+    <section aria-labelledby="about-category-title"><h2 id="about-category-title" class="h5 fw-bold mt-4">Kategori Laporan</h2>
+      <ul class="public-tag-list">{{range .Categories}}<li>{{kcdIcon .Icon}} {{.Name}}</li>{{end}}</ul>
+    </section>
+  </div></article>
+</main>
+{{template "footer_public" .}}
+{{template "foot_common" .}}
+</body></html>
+{{end}}

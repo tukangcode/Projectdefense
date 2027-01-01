@@ -1,0 +1,58 @@
+{{define "page_profile.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card public-prose-card"><div class="card-body p-4 p-md-5">
+        <p class="modern-card-label">Akun</p>
+        <h1 class="h3 fw-bold mb-4">Profil Saya</h1>
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+          {{if .Profile.AvatarPath}}
+          <img class="kcd-avatar kcd-avatar-lg" src="{{base}}/uploads/{{.Profile.AvatarPath}}" alt="Foto profil">
+          {{else}}
+          <span class="kcd-avatar kcd-avatar-lg kcd-avatar-initial" aria-hidden="true">{{slice .Profile.Username 0 1}}</span>
+          {{end}}
+          <div>
+            <div class="fw-bold">{{.Profile.FullName}}</div>
+            <div class="small text-muted">@{{.Profile.Username}} · {{.RoleLabel}}</div>
+          </div>
+        </div>
+
+        {{if .FlashType}}<div class="alert alert-{{if eq .FlashType "error"}}danger{{else}}success{{end}}" role="status">{{.FlashMsg}}</div>{{end}}
+
+        <form method="POST" action="{{base}}/profil" class="mb-4">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <div class="mb-3">
+            <label class="form-label" for="pfName">Nama lengkap</label>
+            <input id="pfName" name="full_name" class="form-control" value="{{.Profile.FullName}}" required maxlength="120">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pfBio">Bio singkat</label>
+            <textarea id="pfBio" name="bio" class="form-control" rows="3" maxlength="500" placeholder="Ceritakan peran Anda di komunitas (maksimal 500 karakter).">{{.Profile.Bio}}</textarea>
+          </div>
+          <button class="btn btn-dark">Simpan profil</button>
+        </form>
+
+        <hr>
+        <h2 class="h5 fw-bold">Foto profil</h2>
+        <form method="POST" action="{{base}}/profil/avatar" enctype="multipart/form-data" class="row g-2 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <div class="col-sm-8">
+            <label class="form-label visually-hidden" for="pfAvatar">Pilih foto</label>
+            <input type="file" id="pfAvatar" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+          </div>
+          <div class="col-sm-4"><button class="btn btn-outline-dark w-100">Unggah foto</button></div>
+        </form>
+        <p class="form-text">JPG/PNG/WebP. Foto disandikan ulang otomatis (EXIF dihapus).</p>
+      </div></div>
+    </div>
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_common" .}}
+</body></html>
+{{end}}

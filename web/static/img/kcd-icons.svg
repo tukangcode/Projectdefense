@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!--
+    KCD custom icon set (24x24, stroke = currentColor, fill = none).
+    Adapted from the app-icon skill approach: one sprite, referenced with
+    <use href="/static/img/kcd-icons.svg#name">. Add new symbols here for
+    future categories and area types; the kcdIcon template helper resolves
+    known names and falls back to Bootstrap Icons otherwise.
+  -->
+  <defs>
+    <symbol id="gang" viewBox="0 0 24 24">
+      <circle cx="8.5" cy="8" r="3"/>
+      <circle cx="16" cy="9.5" r="2.4"/>
+      <path d="M3.5 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+      <path d="M14.5 19c.3-2.2 2-3.8 4.2-3.8 1.1 0 2.1.4 2.8 1.1"/>
+      <path d="M17.5 3.5v2M16.5 4.5h2"/>
+    </symbol>
+    <symbol id="risk" viewBox="0 0 24 24">
+      <path d="M12 3.5 21 19.5H3z"/>
+      <path d="M12 9.5v4"/>
+      <path d="M12 16.2v.3"/>
+    </symbol>
+    <symbol id="eco" viewBox="0 0 24 24">
+      <path d="M4 9.5 5.5 4.5h13L20 9.5"/>
+      <path d="M4 9.5a2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.4 0"/>
+      <path d="M5.5 12v7.5h13V12"/>
+      <path d="M10 19.5v-5h4v5"/>
+    </symbol>
+    <symbol id="fish" viewBox="0 0 24 24">
+      <path d="M3 12c2.8-4 6.4-6 10-6 3.4 0 6.4 2.2 8 6-1.6 3.8-4.6 6-8 6-3.6 0-7.2-2-10-6z"/>
+      <circle cx="16.5" cy="10.8" r="0.4" fill="currentColor"/>
+      <path d="M3 12c2.8-4 6.4-6 10-6M21 12c-1.6 3.8-4.6 6-8 6"/>
+      <path d="M6 8.5c1.8 1.6 4.2 3.5 7 3.5"/>
+    </symbol>
+    <symbol id="market" viewBox="0 0 24 24">
+      <path d="M4 9.5 5.5 5h13L20 9.5"/>
+      <path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/>
+      <path d="M5.5 12.5v7h13v-7"/>
+      <path d="M9 19.5v-4.5h6v4.5"/>
+    </symbol>
+    <symbol id="supermarket" viewBox="0 0 24 24">
+      <path d="M4 8.5h16l-1.5 11h-13z"/>
+      <path d="M4 8.5 5.5 4h13L20 8.5"/>
+      <path d="M9 12.5h6M10 12.5l.8 4h3.4l.8-4"/>
+      <circle cx="10.2" cy="18.3" r="0.3" fill="currentColor"/>
+      <circle cx="14.8" cy="18.3" r="0.3" fill="currentColor"/>
+    </symbol>
+    <symbol id="tumpah" viewBox="0 0 24 24">
+      <path d="M4 9c0-2.8 3.6-5 8-5s8 2.2 8 5"/>
+      <path d="M4 9c0 1.4 1.2 2.5 2.7 2.5S9.3 10.4 9.3 9c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.2 2.5 2.7 2.5S20 10.4 20 9"/>
+      <path d="M5.5 11.5V19h13v-7.5"/>
+      <path d="M8 15.5h3M8 17.5h5"/>
+      <path d="M12 4V2.5"/>
+    </symbol>
+    <symbol id="distributor" viewBox="0 0 24 24">
+      <path d="M3 6.5h10.5v9H3z"/>
+      <path d="M13.5 9.5H18l3 3.5v2.5h-3"/>
+      <circle cx="7" cy="17.5" r="2"/>
+      <circle cx="16.5" cy="17.5" r="2"/>
+      <path d="M9 17.5h5.5"/>
+      <path d="M5.5 9.5v6"/>
+    </symbol>
+    <symbol id="producer" viewBox="0 0 24 24">
+      <path d="M4 19.5V9l5 3V9l5 3V9l6 3.5v7z"/>
+      <path d="M4 19.5h16"/>
+      <path d="M8 16.5v-2M12 16.5v-2M16 16.5v-2"/>
+      <path d="M6.5 6c1-1.5 1-2.8 0-3.5-1 .7-1 2 0 3.5z"/>
+    </symbol>
+    <symbol id="shield-heart" viewBox="0 0 24 24">
+      <path d="M12 3 5 5.5v5c0 5 3 8.5 7 10.5 4-2 7-5.5 7-10.5v-5z"/>
+      <path d="M12 15.5s-3.2-2-3.2-4.1c0-1 .8-1.9 1.8-1.9.6 0 1.1.3 1.4.7.3-.4.8-.7 1.4-.7 1 0 1.8.9 1.8 1.9 0 2.1-3.2 4.1-3.2 4.1z"/>
+    </symbol>
+    <symbol id="report" viewBox="0 0 24 24">
+      <path d="M6 3.5h9L19 7.5v13H6z"/>
+      <path d="M14.5 3.5v4.5H19"/>
+      <path d="M9 12h6M9 15h6"/>
+    </symbol>
+    <symbol id="power" viewBox="0 0 24 24">
+      <path d="M13 2.5 6.5 13H12l-1 8.5L17.5 11H12z"/>
+    </symbol>
+    <symbol id="water" viewBox="0 0 24 24">
+      <path d="M12 3.5c3.2 4.2 5.5 7.3 5.5 10a5.5 5.5 0 0 1-11 0c0-2.7 2.3-5.8 5.5-10z"/>
+      <path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>
+    </symbol>
+    <symbol id="fire" viewBox="0 0 24 24">
+      <path d="M12 2.5c1 3-2.5 4.5-2.5 7.5a2.8 2.8 0 0 0 5.6 0c0-1.2-.6-2-1.1-2.7 2.8 1.3 5 4.2 5 7.2a7 7 0 0 1-14 0c0-5 4-6.5 7-12z"/>
+    </symbol>
+    <symbol id="crash" viewBox="0 0 24 24">
+      <path d="M4 15.5 6 9.5h12l2 6"/>
+      <path d="M4 15.5h16v3h-2.5M4 15.5v3h2.5"/>
+      <circle cx="8" cy="18.5" r="1.8"/>
+      <circle cx="16" cy="18.5" r="1.8"/>
+      <path d="M12 3.5v3M9 4.5l1 2M15 4.5l-1 2"/>
+    </symbol>
+    <symbol id="riot" viewBox="0 0 24 24">
+      <circle cx="8" cy="6.5" r="2.2"/>
+      <circle cx="16" cy="6.5" r="2.2"/>
+      <path d="M4 18.5v-3a4 4 0 0 1 4-4"/>
+      <path d="M20 18.5v-3a4 4 0 0 0-4-4"/>
+      <path d="M9.5 18.5v-2a2.5 2.5 0 0 1 5 0v2"/>
+      <path d="M5.5 9.5V7M10.5 9.5 9 8M13.5 9.5 15 8M18.5 9.5V7"/>
+    </symbol>
+    <symbol id="police" viewBox="0 0 24 24">
+      <path d="M12 3 5 5.5v5c0 5 3 8.5 7 10.5 4-2 7-5.5 7-10.5v-5z"/>
+      <path d="m12 8 1.2 2.4 2.6.3-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z"/>
+    </symbol>
+    <symbol id="aparat" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.4"/>
+      <path d="M6.5 20v-3.5a5.5 5.5 0 0 1 3.2-5"/>
+      <path d="M17.5 20v-3.5a5.5 5.5 0 0 0-3.2-5"/>
+      <path d="M7.5 9.5 6 8M16.5 9.5 18 8"/>
+      <path d="M12 11v3"/>
+      <path d="m12 14.5 2.6 1.6-1 3.4h-3.2l-1-3.4z"/>
+    </symbol>
+    <symbol id="road" viewBox="0 0 24 24">
+      <path d="M7 3.5 4.5 20.5M17 3.5l2.5 17"/>
+      <path d="M12 4v3M12 10.5v3M12 17v3"/>
+    </symbol>
+    <symbol id="alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5v5"/>
+      <path d="M12 15.8v.3"/>
+    </symbol>
+    <symbol id="theft" viewBox="0 0 24 24">
+      <path d="M4.5 11.5c2-1.2 4.8-1.8 7.5-1.8s5.5.6 7.5 1.8"/>
+      <path d="M4.5 11.5c0 3 1.5 5.5 3 6.5h9c1.5-1 3-3.5 3-6.5"/>
+      <path d="M7 12.5c1 .8 2.2 1.2 3 1.2M17 12.5c-1 .8-2.2 1.2-3 1.2"/>
+      <path d="M10.5 8.5 9 4.5M13.5 8.5 15 4.5"/>
+    </symbol>
+    <symbol id="question" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7"/>
+      <path d="M12 16.4v.3"/>
+    </symbol>
+    <symbol id="economic-activity" viewBox="0 0 24 24">
+      <path d="M4 10h16M5.5 10v8.5M10 10v8.5M14 10v8.5M18.5 10v8.5M3.5 18.5h17"/>
+      <path d="m4 10 8-5 8 5"/>
+      <path d="M12 7.2v1.4"/>
+    </symbol>
+    <symbol id="demonstration" viewBox="0 0 24 24">
+      <circle cx="7" cy="5.5" r="1.9"/>
+      <circle cx="13.5" cy="5.5" r="1.9"/>
+      <path d="M3.5 18.5v-2.2a3.5 3.5 0 0 1 3.5-3.5"/>
+      <path d="M10 18.5v-2.2a3.5 3.5 0 0 1 7 0v2.2"/>
+      <path d="M18.5 18.5v-6.2"/>
+      <path d="M18.5 12.3 21 8.5l-2.5-1.2"/>
+    </symbol>
+    <symbol id="raid" viewBox="0 0 24 24">
+      <path d="M3.5 12.5h17"/>
+      <path d="M6.5 12.5V9l4.5-2 4.5 2v3.5"/>
+      <path d="M9.5 19.5v-4M14.5 19.5v-4"/>
+      <path d="M4 19.5h16"/>
+      <path d="M12 3.5v3.5"/>
+      <circle cx="12" cy="2.6" r="0.9"/>
+    </symbol>
+    <symbol id="gunfire" viewBox="0 0 24 24">
+      <path d="M3.5 10.5h11v3h-2.2v2.2h-2.4v-2.2H7.6v2.6H5.4v-2.6H3.5z"/>
+      <path d="M14.5 11.2h3.2"/>
+      <path d="M18.6 4.5 17 6.6M21 7.4l-2.3.7M20.4 11.2h-2.1"/>
+    </symbol>
+    <symbol id="amber" viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="2.6"/>
+      <path d="M6.5 20v-3.4a5.5 5.5 0 0 1 11 0V20"/>
+      <path d="M8.6 12.6 6 10.4M15.4 12.6 18 10.4"/>
+      <path d="M4.5 4.5 6 6M19.5 4.5 18 6M12 1.6v1.4"/>
+    </symbol>
+    <symbol id="robbery" viewBox="0 0 24 24">
+      <path d="M12 3 5 5.5v5c0 5 3 8.5 7 10.5 4-2 7-5.5 7-10.5v-5z"/>
+      <path d="M9.2 9.6c.6 1.9 1.6 3.6 2.8 4.9"/>
+      <path d="M14.8 9.6c-.6 1.9-1.6 3.6-2.8 4.9"/>
+      <path d="M9.6 14.2h4.8"/>
+    </symbol>
+    <symbol id="mental-health" viewBox="0 0 24 24">
+      <path d="M12 20.5c-4.4-2.6-7-6-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 3.1c0 3.4-2.6 6.8-7 9.4z"/>
+      <path d="M9 11.5h1.6l1-2 1.2 4 1-2H15"/>
+    </symbol>
+    <symbol id="refugee" viewBox="0 0 24 24">
+      <circle cx="8" cy="6" r="2.1"/>
+      <circle cx="16.4" cy="7" r="1.7"/>
+      <path d="M3.8 20v-3.2a4.2 4.2 0 0 1 8.4 0V20"/>
+      <path d="M14.6 20v-2.6a3.3 3.3 0 0 1 6.6 0V20"/>
+      <path d="M8 13.4v-2M19.2 13.4V11"/>
+      <path d="M2.5 20h19"/>
+    </symbol>
+    <symbol id="airstrike" viewBox="0 0 24 24">
+      <path d="M2.5 10.5 21 5.5l-3.6 5.2-7.2 1.6-2 3.6-2.2.5.9-3.6-3.4-.7z"/>
+      <path d="M11.5 15.5 9.8 21M15.5 14.6l-1.1 4.2"/>
+      <path d="M5 18.5 4 21M7.6 19.4l-.7 1.8"/>
+    </symbol>
+    <symbol id="infantry" viewBox="0 0 24 24">
+      <circle cx="12" cy="4.6" r="2.1"/>
+      <path d="M9.4 8.6h5.2l1.2 4.2-2.6.8v6.9"/>
+      <path d="M9.4 8.6 8.2 12.8l2.6.8v6.9"/>
+      <path d="M7 9.2 5 14.6M17 9.2l2 5.4"/>
+      <path d="M12 10.4v5.2"/>
+    </symbol>
+    <symbol id="military-vehicle" viewBox="0 0 24 24">
+      <path d="M2.8 16.5 4.4 11h13.2l3.6 4.2v1.3z"/>
+      <path d="M4.4 11V8.6h8.2V11"/>
+      <circle cx="7.4" cy="17.8" r="1.7"/>
+      <circle cx="16.6" cy="17.8" r="1.7"/>
+      <circle cx="13.4" cy="8" r="1.1"/>
+      <path d="M2.8 16.5h18.4"/>
+    </symbol>
+  </defs>
+</svg>

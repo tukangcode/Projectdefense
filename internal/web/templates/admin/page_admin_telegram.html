@@ -1,0 +1,192 @@
+{{define "page_admin_telegram.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3"><i class="bi bi-telegram text-primary"></i> Telegram Ingest</h1>
+
+  <div class="alert alert-light border small mb-3">
+    Warga mengirim laporan lewat bot Telegram. <strong>Semua laporan masuk sebagai
+    <em>Belum Diverifikasi</em></strong> dan tidak pernah tampil di peta sampai admin
+    menyetujuinya di <a href="{{base}}/admin/reports?status=belum_diverifikasi">antrean moderasi</a>.
+    Bot tidak punya kemampuan mempublikasikan apa pun.
+  </div>
+
+  <div class="row g-3">
+    <!-- Status -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Status Koneksi</h6>
+        <table class="table table-sm mb-0 align-middle">
+          <tr><td class="text-muted">Bot token</td>
+              <td>{{if .BotConfigured}}<span class="badge bg-success">terpasang</span>
+                  <span class="small text-muted ms-1">{{.MaskedToken}}</span>
+                  {{else}}<span class="badge bg-secondary">belum diset</span>{{end}}</td></tr>
+          <tr><td class="text-muted">Webhook secret</td>
+              <td>{{if .WebhookSecretSet}}<span class="badge bg-success">terpasang</span>
+                  <span class="small text-muted ms-1">{{.MaskedSecret}}</span>
+                  {{else}}<span class="badge bg-danger">belum diset</span>{{end}}</td></tr>
+          <tr><td class="text-muted">Identitas bot</td>
+              <td>{{if .BotInfo}}<code>@{{.BotInfo.Username}}</code>
+                  <div class="small text-muted">{{.BotInfo.Name}}</div>
+                  {{else if .BotError}}<span class="small text-danger">{{.BotError}}</span>
+                  {{else}}<span class="small text-muted">—</span>{{end}}</td></tr>
+          <tr><td class="text-muted">Webhook URL</td>
+              <td><code class="small text-break">{{.WebhookURL}}</code></td></tr>
+          <tr><td class="text-muted">Webhook aktif</td>
+              <td>{{if .WebhookInfo}}{{if .WebhookInfo.URL}}<span class="badge bg-success">terdaftar</span>
+                  <div class="small text-muted text-break">{{.WebhookInfo.URL}}</div>
+                  {{else}}<span class="badge bg-secondary">belum terdaftar</span>{{end}}
+                  {{if gt .WebhookInfo.PendingUpdateCount 0}}<div class="small text-warning">{{.WebhookInfo.PendingUpdateCount}} update tertunda</div>{{end}}
+                  {{if .WebhookInfo.LastErrorMessage}}<div class="small text-danger">{{.WebhookInfo.LastErrorMessage}}</div>{{end}}
+                  {{else}}<span class="small text-muted">—</span>{{end}}</td></tr>
+        </table>
+      </div></div>
+
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6 fw-bold mb-2">Statistik Ingest</h6>
+        <div class="row text-center g-2">
+          <div class="col-6 col-md-3"><div class="fs-5 fw-bold">{{.Stats.Total}}</div><div class="small text-muted">update</div></div>
+          <div class="col-6 col-md-3"><div class="fs-5 fw-bold text-success">{{.Stats.Ingested}}</div><div class="small text-muted">masuk</div></div>
+          <div class="col-6 col-md-3"><div class="fs-5 fw-bold text-danger">{{.Stats.Rejected}}</div><div class="small text-muted">ditolak</div></div>
+          <div class="col-6 col-md-3"><div class="fs-5 fw-bold">{{.Stats.Last24h}}</div><div class="small text-muted">24 jam</div></div>
+        </div>
+        {{if .Stats.LastError}}<div class="small text-muted mt-2">Terakhir ditolak: <code>{{.Stats.LastError}}</code></div>{{end}}
+      </div></div>
+
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-2">Aksi</h6>
+        {{if eq .Role "superadmin"}}
+        <form method="POST" action="{{base}}/admin/telegram/webhook" class="mb-2">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="action" value="set">
+          <button class="btn btn-sm btn-dark w-100">Daftarkan / perbarui webhook</button>
+        </form>
+        <form method="POST" action="{{base}}/admin/telegram/webhook" class="mb-2"
+              onsubmit="return confirm('Hapus webhook? Bot akan berhenti menerima laporan.')">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="action" value="delete">
+          <button class="btn btn-sm btn-outline-danger w-100">Hapus webhook</button>
+        </form>
+        <hr>
+        <form method="POST" action="{{base}}/admin/telegram/test" class="input-group input-group-sm">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <label class="visually-hidden" for="telegramTestChat">Chat ID untuk tes</label><input id="telegramTestChat" name="chat_id" class="form-control" required>
+          <button class="btn btn-outline-primary">Tes</button>
+        </form>
+        <div class="form-text">Hanya Chat ID di allowlist yang bisa dikirimi pesan.</div>
+        {{else}}
+        <div class="alert alert-light border small mb-0">
+          Hanya <strong>superadmin</strong> yang bisa mengubah kebijakan atau mendaftarkan webhook.
+        </div>
+        {{end}}
+      </div></div>
+    </div>
+
+    <!-- Policy -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Kebijakan Ingest</h6>
+        {{if eq .Role "superadmin"}}
+        <form method="POST" action="{{base}}/admin/telegram">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" name="enabled" value="1" id="tgEnabled"
+                   {{if eq (index .Settings "enabled") "1"}}checked{{end}}>
+            <label class="form-check-label" for="tgEnabled">
+              Aktifkan ingest Telegram
+              <div class="form-text mb-0">Kalau mati, semua update ditolak — tidak ada mode "terima semua".</div>
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="telegramAllowed">Chat ID yang diizinkan</label>
+            <textarea id="telegramAllowed" name="allowed_chats" class="form-control font-monospace" rows="3">{{index .Settings "allowed"}}</textarea>
+            <div class="form-text">
+              Pisahkan dengan koma atau baris baru. <strong>Wajib diisi</strong> — allowlist kosong berarti bot diam.
+              Kirim pesan ke bot lalu cek log untuk melihat Chat ID, atau pakai
+              <code>@userinfobot</code>.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="telegramDefaultCategory">Kategori default</label>
+            <select id="telegramDefaultCategory" name="default_category_id" class="form-select">
+              <option value="">— kategori aktif pertama —</option>
+              {{range .Categories}}<option value="{{.ID}}"
+                {{if eq (index $.Settings "default_cat") (printf "%d" .ID)}}selected{{end}}>{{.Name}}</option>{{end}}
+            </select>
+            <div class="form-text">Bisa ditimpa tagar di pesan, mis. <code>#kebakaran</code>.</div>
+          </div>
+
+          <button class="btn btn-dark">Simpan pengaturan</button>
+        </form>
+        {{else}}
+        <table class="table table-sm mb-0 align-middle">
+          <tr><td class="text-muted">Ingest</td>
+              <td>{{if eq (index .Settings "enabled") "1"}}<span class="badge bg-success">aktif</span>
+                  {{else}}<span class="badge bg-secondary">mati</span>{{end}}</td></tr>
+          <tr><td class="text-muted">Chat ID</td>
+              <td><code class="small text-break">{{if index .Settings "allowed"}}{{index .Settings "allowed"}}{{else}}—{{end}}</code></td></tr>
+          <tr><td class="text-muted">Kategori default</td>
+              <td>{{if index .Settings "default_cat"}}{{index .Settings "default_cat"}}{{else}}—{{end}}</td></tr>
+        </table>
+        {{end}}
+      </div></div>
+
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-2">Log Ingest Terakhir</h6>
+        <div class="small text-muted mb-2">
+          Hanya metadata — isi pesan warga tidak disimpan di sini.
+        </div>
+        <div class="table-responsive" style="max-height:320px;overflow-y:auto" tabindex="0" role="region" aria-label="Log ingest Telegram terakhir">
+          <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th>Update</th><th>Chat</th><th>Jenis</th><th>Hasil</th><th>Waktu</th></tr></thead>
+            <tbody>
+            {{range .Updates}}
+            <tr>
+              <td class="text-muted">{{.UpdateID}}</td>
+              <td class="font-monospace small">{{.ChatID}}</td>
+              <td><span class="badge bg-light text-dark">{{.Kind}}</span></td>
+              <td>
+                {{if eq .Outcome "ingested"}}<span class="badge bg-success">masuk</span>
+                  {{if .ReportID}}<a href="{{base}}/admin/reports/{{.ReportID}}/edit" class="small ms-1">#{{.ReportID}}</a>{{end}}
+                {{else if eq .Outcome "rejected_chat"}}<span class="badge bg-danger">chat ditolak</span>
+                {{else if eq .Outcome "rejected_rate"}}<span class="badge bg-warning text-dark">rate limit</span>
+                {{else if eq .Outcome "rejected_no_category"}}<span class="badge bg-warning text-dark">tanpa kategori</span>
+                {{else}}<span class="badge bg-secondary">{{.Outcome}}</span>{{end}}
+              </td>
+              <td class="small text-muted">{{formatDT .CreatedAt}}</td>
+            </tr>
+            {{else}}<tr><td colspan="5" class="text-muted">Belum ada aktivitas</td></tr>{{end}}
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mt-3"><div class="card-body">
+    <h2 class="h6 fw-bold mb-2">Cara mengaktifkan</h6>
+    <ol class="small mb-0">
+      <li>Buat bot lewat <code>@BotFather</code>, salin tokennya.</li>
+      <li>Set di environment: <code>TELEGRAM_BOT_TOKEN</code> dan
+          <code>TELEGRAM_WEBHOOK_SECRET</code> (minimal 16 karakter, acak).</li>
+      <li>Set <code>APP_URL</code> ke URL publik HTTPS, atau <code>TELEGRAM_WEBHOOK_URL</code>.</li>
+      <li>Restart server, lalu klik <strong>Daftarkan webhook</strong> di atas.</li>
+      <li>Isi Chat ID allowlist, aktifkan ingest, simpan.</li>
+    </ol>
+    <div class="alert alert-warning small mt-3 mb-0">
+      Token dan secret <strong>hanya</strong> dibaca dari environment — tidak pernah disimpan di database,
+      tidak pernah dirender utuh di halaman ini, dan tidak masuk audit log.
+    </div>
+  </div></div>
+</main>
+</div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

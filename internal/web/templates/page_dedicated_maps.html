@@ -1,0 +1,6 @@
+{{define "page_dedicated_maps.html"}}
+<!DOCTYPE html><html lang="id"><head>{{template "head_common" .}}<title>Peta Tematik | {{.AppName}}</title></head>
+<body>{{template "nav_public" .}}<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+<header class="public-page-header"><p class="modern-card-label">Peta terkurasi</p><h1>Peta tematik</h1><p>Temukan area dan kejadian berdasarkan kebutuhan khusus.</p></header>
+<div class="dedicated-map-grid">{{range .DedicatedMaps}}<a class="dedicated-map-card" href="{{base}}/peta/{{.Slug}}" style="--map-color:{{.Color}}"><span class="dedicated-map-icon">{{kcdIcon .Icon}}</span><span><strong>{{.Name}}</strong>{{if .Description}}<small>{{.Description}}</small>{{end}}</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{{else}}<div class="kcd-empty-state"><i class="bi bi-map" aria-hidden="true"></i><h2 class="h5">Belum ada peta tematik</h2><p>Admin dapat membuat peta khusus untuk area dan kebutuhan operasional.</p></div>{{end}}</div>
+</main>{{template "footer_public" .}}{{template "foot_common" .}}</body></html>{{end}}

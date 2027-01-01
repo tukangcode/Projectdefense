@@ -1,0 +1,40 @@
+{{define "page_login.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="auth-page">
+{{template "nav_public" .}}
+<a class="kcd-skip-link" href="#konten">Lewati ke konten</a>
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <div class="auth-shell">
+    <div class="auth-panel">
+    <header class="auth-intro">
+      <a href="{{base}}/" class="auth-brand"><i class="bi bi-shield-check" aria-hidden="true"></i> {{.AppName}}</a>
+      <h1>Masuk ke akun</h1>
+      <p>Gunakan akun Anda untuk mengirim laporan kejadian dan mengikuti proses pemeriksaan oleh petugas.</p>
+    </header>
+    <section class="login-card p-4" aria-label="Formulir masuk">
+      {{if .LoggedOut}}<div class="alert alert-success" role="status">Anda telah keluar.</div>{{end}}
+      {{if .Error}}<div class="alert alert-danger" role="alert">{{.Error}}</div>{{end}}
+      <form method="POST" action="{{base}}/masuk">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <input type="hidden" name="next" value="{{.Next}}">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control" value="{{.Username}}" required maxlength="50" autocomplete="username">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" required maxlength="128" autocomplete="current-password">
+        </div>
+        <button class="btn btn-dark w-100">Masuk</button>
+      </form>
+      <p class="auth-switch">{{if .RegistrationOpen}}Belum punya akun? <a href="{{base}}/daftar" class="fw-semibold">Daftar akun warga</a>{{else}}Pendaftaran akun warga sedang ditutup. Gunakan akun yang sudah ada.{{end}}</p>
+    </section>
+    <nav class="auth-links" aria-label="Tautan lainnya"><a href="{{base}}/">Kembali ke Beranda</a><a href="{{base}}/emergency">Kontak Darurat</a></nav>
+    </div>
+    {{template "auth_hero" .}}
+  </div>
+</main>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

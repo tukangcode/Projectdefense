@@ -1,0 +1,33 @@
+{{define "page_admin_dash.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <header class="admin-page-head">
+    <div><p class="admin-eyebrow">Ringkasan operasional</p><h1>Selamat datang, {{.Username}}</h1><p>Pantau laporan dan tindakan yang perlu dilakukan petugas.</p></div>
+    <a href="{{base}}/admin/reports/new" class="btn admin-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah laporan</a>
+  </header>
+  {{if gt .PendingCount 0}}<a href="{{base}}/admin/reports?status=belum_diverifikasi" class="admin-moderation-callout"><span><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><strong>{{.PendingCount}} laporan menunggu moderasi</strong><small>Periksa detail dan lokasi sebelum memberikan keputusan.</small></div><i class="bi bi-arrow-right" aria-hidden="true"></i></a>{{end}}
+  <section class="admin-stat-grid" aria-label="Statistik laporan">
+    <article class="admin-stat admin-stat-featured"><span>Laporan aktif</span><strong>{{.Stats.Active}}</strong><small>Belum selesai dan telah dipublikasikan</small></article>
+    <article class="admin-stat"><span>Hari ini</span><strong>{{.Stats.Today}}</strong><small>Laporan masuk hari ini</small></article>
+    <article class="admin-stat"><span>Terverifikasi</span><strong>{{.Stats.Verified}}</strong><small>Aktif dan berlangsung</small></article>
+    <article class="admin-stat"><span>Total arsip</span><strong>{{.Stats.Total}}</strong><small>Seluruh laporan publik</small></article>
+  </section>
+  <section class="admin-panel" aria-labelledby="recent-admin-title">
+    <header class="admin-panel-head"><div><p class="admin-eyebrow">Aktivitas terbaru</p><h2 id="recent-admin-title">Laporan terbaru</h2></div><a href="{{base}}/admin/reports" class="admin-text-link">Kelola semua <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
+    <div class="table-responsive admin-table-wrap" tabindex="0" role="region" aria-label="Tabel laporan terbaru"><table class="table mb-0 align-middle">
+      <thead><tr><th>Judul</th><th>Kategori</th><th>Wilayah</th><th>Status</th><th>Waktu</th><th><span class="visually-hidden">Tindakan</span></th></tr></thead>
+      <tbody>{{range .Recent}}<tr>
+        <td class="admin-title-cell">{{.Title}}</td><td><span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span></td><td>{{.Region}}</td><td><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span></td><td class="small text-muted">{{formatDT .IncidentTime}}</td><td><a class="admin-row-action" href="{{base}}/admin/reports/{{.ID}}/edit" aria-label="Buka {{.Title}}"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></td>
+      </tr>{{else}}<tr><td colspan="6" class="admin-empty">Belum ada laporan.</td></tr>{{end}}</tbody>
+    </table></div>
+  </section>
+</main>
+</div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

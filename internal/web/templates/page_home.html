@@ -1,0 +1,156 @@
+{{define "page_home.html"}}
+<!DOCTYPE html>
+<html lang="id" data-type="software" data-radius="soft" data-buttons="tonal">
+<head>
+  {{template "head_map" .}}
+  <title>Peta Kejadian Kutai Kartanegara | {{.AppName}}</title>
+  <meta name="description" content="Pantau laporan kejadian yang telah diperiksa petugas dan lihat lokasi fasilitas di Kutai Kartanegara.">
+  <meta name="page-type" content="software"><meta name="site-kind" content="software">
+</head>
+<body class="home-modern">
+{{template "nav_public" .}}
+<main id="konten" tabindex="-1">
+  <!-- Taste deal: teal-on-paper, Host Grotesk, triptych hero, tonal buttons, initial mark. -->
+  <section class="modern-hero" aria-labelledby="home-title">
+    <div class="modern-wrap modern-hero-grid">
+      <div class="modern-hero-copy" data-enter>
+        <p class="modern-fact"><span class="modern-live-dot" aria-hidden="true"></span>{{.Stats.Active}} laporan aktif · 7 wilayah</p>
+        <h1 id="home-title">Jaga yang penting bersama.</h1>
+        <div class="home-latin" aria-live="polite"><blockquote id="homeLatin" lang="la">“{{.PassLatin}}”</blockquote><small id="homeTranslation">{{.PassTranslation}}</small></div>
+        <p class="modern-lead">Lihat lokasi kejadian dan fasilitas dalam satu peta. Setiap laporan warga diperiksa petugas sebelum dipublikasikan.</p>
+        <div class="modern-hero-actions">
+          <a href="{{base}}/map" class="btn modern-btn-primary">Lihat peta kejadian <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          <a href="{{base}}/lapor" class="modern-text-link">Lapor kejadian <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+
+      <div class="modern-product" aria-label="Pratinjau peta dan laporan aktual">
+        <div class="modern-map-card">
+          <div class="modern-window-bar">
+            <span class="modern-brand-mark" aria-hidden="true">K</span>
+            <span>Peta operasional</span>
+            <a href="{{base}}/map" aria-label="Buka peta kejadian"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></a>
+          </div>
+          <div id="homeMapPreview" role="region" aria-label="Peta interaktif pratinjau laporan Kutai Kartanegara"></div>
+          <div class="modern-map-footer">
+            <span><span class="modern-live-dot" aria-hidden="true"></span><span id="homeMapReportCount">{{.Stats.Active}}</span> laporan ditampilkan</span>
+            <span id="homeMapStatus">Memuat peta…</span>
+          </div>
+        </div>
+        {{if .Recent}}{{with index .Recent 0}}
+        <a href="{{base}}/report/{{.ID}}" class="modern-report-float">
+          <span class="modern-card-label">Laporan terbaru</span>
+          <strong>{{.Title}}</strong>
+          <span class="modern-report-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{if .LocationName}}{{.LocationName}}{{else}}{{.Region}}{{end}}</span>
+          <span class="modern-report-meta"><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span><span>{{formatDT .CreatedAt}}</span></span>
+        </a>
+        {{end}}{{end}}
+        <div class="modern-category-float">
+          <span class="modern-card-label">Kategori aktif</span>
+          <strong>{{len .CatStats}}</strong>
+          <span>jenis laporan</span>
+        </div>
+      </div>
+
+      <div class="modern-hero-side">
+        <figure class="modern-hero-figure">
+          <div class="modern-hero-frame"><img src="{{asset "img/hero-duty.jpg"}}" alt="Sosok memegang cahaya sebagai simbol tanggung jawab dan harapan" width="1280" height="723" loading="eager"></div>
+          <figcaption>Cura · Honor · Veritas</figcaption>
+        </figure>
+        <div class="modern-trust-panel" aria-label="Cara kerja {{.AppName}}">
+          <p class="modern-card-label">Sistem informasi warga</p>
+          <p>Informasi dari warga, diperiksa oleh petugas, lalu dibagikan kembali kepada masyarakat.</p>
+        </div>
+        <a href="{{base}}/emergency" class="modern-emergency"><i class="bi bi-telephone" aria-hidden="true"></i><span>Kontak darurat<small>Nomor layanan wilayah</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+
+  {{if or .Weather .QuakeCount .HotspotCount}}
+  <section class="modern-hazards-strip" aria-label="Pantauan cuaca, kualitas udara, dan bahaya otomatis">
+    <div class="modern-wrap modern-hazards-grid">
+      {{range .Weather}}
+      <div class="hazard-stat-card{{if eq .AlertLevel "warning"}} is-warning{{else if eq .AlertLevel "advisory"}} is-advisory{{end}}">
+        <div class="hazard-stat-head">
+          <span class="modern-card-label"><i class="bi bi-cloud-sun" aria-hidden="true"></i> {{.StationName}}</span>
+          {{if .USAQI}}<span class="hazard-aqi-pill {{aqiClass .USAQI}}">AQI {{intVal .USAQI}} · {{.AQILabel}}</span>{{end}}
+        </div>
+        <div class="hazard-stat-main">
+          <strong>{{printf "%.0f" .TemperatureC}}°C</strong>
+          <span>{{.WeatherLabel}}{{if gt .RainMm 0.1}} · Hujan {{printf "%.1f" .RainMm}} mm{{end}}</span>
+        </div>
+        <div class="hazard-stat-meta">
+          <span><i class="bi bi-droplet" aria-hidden="true"></i> {{.HumidityPct}}%</span>
+          <span><i class="bi bi-wind" aria-hidden="true"></i> {{printf "%.0f" .WindKmh}} km/j</span>
+          {{if .PM25}}<span>PM2.5 {{printf "%.1f" (floatVal .PM25)}}</span>{{end}}
+        </div>
+        {{if .AlertText}}<p class="hazard-stat-alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{.AlertText}}</p>{{end}}
+      </div>
+      {{end}}
+      <a href="{{base}}/map" class="hazard-stat-card hazard-stat-link">
+        <div class="hazard-stat-head">
+          <span class="modern-card-label"><i class="bi bi-activity" aria-hidden="true"></i> Sensor Bahaya (72 Jam)</span>
+          <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </div>
+        <div class="hazard-stat-main">
+          <strong>{{.QuakeCount}} gempa · {{.HotspotCount}} hotspot</strong>
+          {{if .LatestQuake}}<span>Terbaru: {{.LatestQuake.Title}}</span>{{else}}<span>BMKG/USGS &amp; NASA FIRMS aktif di peta</span>{{end}}
+        </div>
+      </a>
+    </div>
+  </section>
+  {{end}}
+
+  <section class="modern-recent" aria-labelledby="recent-title">
+    <div class="modern-wrap">
+      <header class="modern-section-head">
+        <div><p class="modern-card-label">Data yang telah diperiksa</p><h2 id="recent-title">Laporan terbaru</h2></div>
+        <a href="{{base}}/map" class="modern-text-link">Buka semua di peta <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </header>
+      {{if not .Recent}}
+      <div class="kcd-empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><h3 class="h5">Belum ada laporan aktif</h3><p>Informasi kejadian yang telah diperiksa akan tampil di sini.</p><a href="{{base}}/lapor" class="btn modern-btn-primary">Lapor kejadian</a></div>
+      {{else}}
+      <div class="modern-report-grid">{{range .Recent}}
+        <a href="{{base}}/report/{{.ID}}" class="modern-report-card">
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span>
+            <span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span>
+          </div>
+          <h3>{{.Title}}</h3>
+          <p><i class="bi bi-geo-alt" aria-hidden="true"></i>{{if .LocationName}}{{.LocationName}}{{else}}{{.Region}}{{end}}</p>
+          <footer><time>{{formatDT .CreatedAt}}</time><i class="bi bi-arrow-up-right" aria-hidden="true"></i></footer>
+        </a>{{end}}
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  <section class="modern-process" aria-labelledby="process-title">
+    <div class="modern-wrap modern-process-grid">
+      <div class="modern-process-intro">
+        <p class="modern-card-label">Alur moderasi</p>
+        <h2 id="process-title">Dari laporan warga menjadi informasi publik</h2>
+        <p>{{.AppName}} tidak mempublikasikan laporan baru secara otomatis. Petugas memeriksa setiap kiriman terlebih dahulu.</p>
+        <div class="modern-category-list">{{range .CatStats}}<div><span><span class="kcd-color-dot" style="--kcd-category-color:{{.Color}}" aria-hidden="true"></span>{{.Name}}</span><strong>{{.SortOrder}}</strong></div>{{end}}</div>
+      </div>
+      <ol class="modern-steps">
+        <li><span>01</span><div><h3>Kirim laporan</h3><p>Warga memilih kategori, menandai lokasi, dan menambahkan keterangan kejadian.</p></div></li>
+        <li><span>02</span><div><h3>Petugas memeriksa</h3><p>Laporan masuk ke antrean moderasi dan belum terlihat oleh publik.</p></div></li>
+        <li><span>03</span><div><h3>Peta diperbarui</h3><p>Laporan yang disetujui tampil di peta bersama status dan waktu kejadian.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="modern-close" aria-labelledby="close-title">
+    <div class="modern-wrap modern-close-inner">
+      <div><p class="modern-card-label">Informasi wilayah</p><h2 id="close-title">Lihat kondisi di sekitar Anda</h2></div>
+      <a href="{{base}}/map" class="btn modern-btn-light">Buka peta kejadian <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <span class="modern-close-word" aria-hidden="true">KCD</span>
+    </div>
+  </section>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script src="{{asset "js/home-preview.js"}}"></script>
+</body></html>
+{{end}}

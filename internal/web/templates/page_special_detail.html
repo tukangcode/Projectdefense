@@ -1,0 +1,51 @@
+{{define "page_special_detail.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title><meta name="description" content="{{if .Area.Title}}{{.Area.Title}}{{else}}{{.Area.Name}} di Kutai Kartanegara{{end}}"></head>
+<body class="special-modern" style="--area-color:{{.AreaType.Color}}">
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{base}}/">Beranda</a></li><li class="breadcrumb-item"><a href="{{base}}/{{.AreaType.Key}}">{{.AreaType.Label}}</a></li><li class="breadcrumb-item active" aria-current="page">{{.Area.Name}}</li></ol></nav>
+  <div class="special-detail-layout">
+    <article class="special-detail-content">
+      <header class="special-detail-header">
+        <span class="special-type-badge">{{kcdIcon .AreaType.Icon}}{{.AreaType.Label}}</span>
+        <h1>{{.Area.Name}}</h1>
+        {{if .Area.Title}}<p>{{.Area.Title}}</p>{{end}}
+        <div class="special-detail-facts"><span><i class="bi bi-file-earmark-text" aria-hidden="true"></i><strong>{{.ReportCount}}</strong> laporan di area ini</span><span><i class="bi bi-clock" aria-hidden="true"></i>Diperbarui {{formatDT .Area.UpdatedAt}}</span></div>
+      </header>
+      {{if .Area.PhotoPath}}<img src="{{base}}/{{.Area.PhotoPath}}" alt="Dokumentasi {{.Area.Name}}" class="special-detail-photo">{{end}}
+      {{if .Area.BodyHTML}}<section class="special-body" aria-label="Informasi {{.Area.Name}}">{{safeHTML .Area.BodyHTML}}</section>{{else}}<section class="special-body"><p>Informasi tambahan untuk area ini belum tersedia.</p></section>{{end}}
+      <div class="special-detail-actions"><a class="btn modern-btn-primary" href="{{base}}/map?area={{.Area.Slug}}"><i class="bi bi-map" aria-hidden="true"></i> Lihat area di peta</a><a class="btn modern-btn-secondary" href="{{base}}/{{.AreaType.Key}}">Kembali ke daftar</a></div>
+    </article>
+    <aside class="special-detail-map-wrap" aria-labelledby="detail-map-title">
+      <div class="special-panel-head"><h2 id="detail-map-title">Perimeter area</h2><span>{{.AreaType.ShortLabel}}</span></div>
+      <div id="areaDetailMap" role="region" aria-label="Peta perimeter {{.Area.Name}}"></div>
+      <div id="areaDetailError" class="special-map-message" role="alert" hidden>Perimeter area tidak dapat ditampilkan.</div>
+    </aside>
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script>
+(function () {
+  var COLOR = {{jsVal .Area.Color}};
+  var GJ = {{geoJSONJS .Area.GeoJSON}};
+  var map = L.map('areaDetailMap', { center: [-0.45, 117.0], zoom: 12, scrollWheelZoom: false });
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19
+  }).addTo(map);
+  var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Esri', maxZoom: 19 });
+  L.control.layers({ OpenStreetMap: osm, 'Satelit': sat }).addTo(map);
+  window.kcdAreaDetailMap = map;
+  if (GJ) {
+    try {
+      var layer = L.geoJSON(GJ, { style: { color: COLOR, weight: 3, fillColor: COLOR, fillOpacity: 0.2 } }).addTo(map);
+      map.fitBounds(layer.getBounds().pad(0.16));
+    } catch (e) { document.getElementById('areaDetailError').hidden = false; }
+  } else {
+    document.getElementById('areaDetailError').hidden = false;
+  }
+})();
+</script>
+</body></html>
+{{end}}

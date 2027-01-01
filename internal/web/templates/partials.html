@@ -1,0 +1,163 @@
+{{define "nav_public"}}
+<a class="kcd-skip-link" href="#konten">Lewati ke konten</a>
+<nav class="navbar navbar-expand-lg navbar-dark kcd-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{{base}}/"><i class="bi bi-shield-fill-exclamation text-warning" aria-hidden="true"></i> {{.AppName}}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Buka menu navigasi"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="publicNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "home"}}active{{end}}" {{if eq .ActiveNav "home"}}aria-current="page"{{end}} href="{{base}}/">Beranda</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "map"}}active{{end}}" {{if eq .ActiveNav "map"}}aria-current="page"{{end}} href="{{base}}/map">Peta</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "lapor"}}active{{end}}" {{if eq .ActiveNav "lapor"}}aria-current="page"{{end}} href="{{base}}/lapor"><i class="bi bi-megaphone" aria-hidden="true"></i> Lapor</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "emergency"}}active{{end}}" {{if eq .ActiveNav "emergency"}}aria-current="page"{{end}} href="{{base}}/emergency">Darurat</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "facilities"}}active{{end}}" {{if eq .ActiveNav "facilities"}}aria-current="page"{{end}} href="{{base}}/facilities">Fasilitas</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "gang"}}active{{end}}" {{if eq .ActiveNav "gang"}}aria-current="page"{{end}} href="{{base}}/gang">Geng</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "risk"}}active{{end}}" {{if eq .ActiveNav "risk"}}aria-current="page"{{end}} href="{{base}}/risk">Risiko</a></li>
+         <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "eco"}}active{{end}}" {{if eq .ActiveNav "eco"}}aria-current="page"{{end}} href="{{base}}/eco">Ekonomi</a></li>
+         <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "dedicated-maps"}}active{{end}}" {{if eq .ActiveNav "dedicated-maps"}}aria-current="page"{{end}} href="{{base}}/peta">Peta Tematik</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "about"}}active{{end}}" {{if eq .ActiveNav "about"}}aria-current="page"{{end}} href="{{base}}/about">Tentang</a></li>
+        <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "donasi"}}active{{end}}" {{if eq .ActiveNav "donasi"}}aria-current="page"{{end}} href="{{base}}/donasi">Donasi</a></li>
+      </ul>
+      <div class="kcd-nav-auth">
+        <button type="button" class="kcd-theme-toggle" id="kcdThemeToggle" aria-pressed="false" aria-label="Aktifkan mode malam" title="Mode malam">
+          <i class="bi bi-moon-stars" aria-hidden="true"></i>
+          <span class="d-none d-lg-inline">Malam</span>
+        </button>
+        {{if .LoggedIn}}
+        <a href="{{base}}/profil" class="kcd-nav-profile" aria-label="Profil saya">
+          {{if .UserAvatar}}<img class="kcd-avatar" src="{{base}}/uploads/{{.UserAvatar}}" alt="">
+          {{else}}<span class="kcd-avatar kcd-avatar-initial" aria-hidden="true">{{slice .Username 0 1}}</span>{{end}}
+        </a>
+        <span class="text-white-50 small d-none d-lg-inline">{{.Username}}</span>
+        {{if .IsStaff}}<a href="{{base}}/admin" class="btn btn-warning btn-sm">Admin</a>{{end}}
+        <form method="POST" action="{{base}}/keluar" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button class="btn btn-outline-light btn-sm" type="submit">Keluar</button>
+        </form>
+        {{else}}
+        <a href="{{base}}/masuk" class="btn btn-outline-light btn-sm">Masuk</a>
+        <a href="{{base}}/daftar" class="btn btn-warning btn-sm">Daftar</a>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</nav>
+{{if .FlashType}}
+<div class="container mt-3"><div class="alert alert-{{if eq .FlashType "error"}}danger{{else}}{{.FlashType}}{{end}} alert-dismissible fade show" role="{{if eq .FlashType "error"}}alert{{else}}status{{end}}" aria-atomic="true">{{.FlashMsg}}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pesan"></button></div></div>
+{{end}}
+{{end}}
+
+{{define "footer_public"}}
+<footer class="kcd-footer">
+  <div class="container">
+    <div class="kcd-footer-inner">
+      <span>&copy; {{.AppName}}</span>
+      <nav aria-label="Navigasi footer">
+        <a href="{{base}}/lapor">Lapor kejadian</a>
+        <a href="{{base}}/emergency">Kontak darurat</a>
+        <a href="{{base}}/about">Tentang</a>
+        <a href="{{base}}/donasi">Donasi</a>
+        <button type="button" class="kcd-tour-start kcd-tour-link">Tur halaman</button>
+      </nav>
+    </div>
+  </div>
+</footer>
+{{end}}
+
+{{define "admin_sidebar"}}
+<div class="admin-mobile-top d-md-none">
+  <button class="btn admin-menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-controls="adminSidebar" aria-label="Buka menu admin"><i class="bi bi-list" aria-hidden="true"></i> Menu admin</button>
+  <span>{{.Username}}</span>
+</div>
+<nav id="adminSidebar" class="admin-sidebar offcanvas offcanvas-start" tabindex="-1" aria-label="Navigasi admin">
+  <div class="offcanvas-header d-md-none">
+    <strong>Menu admin</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup menu admin"></button>
+  </div>
+  <div class="admin-sidebar-inner">
+    <div class="admin-account">
+      <small>Masuk sebagai</small>
+      {{if .UserAvatar}}<img class="kcd-avatar kcd-avatar-sm" src="{{base}}/uploads/{{.UserAvatar}}" alt="">{{end}}
+      <strong>{{.Username}}</strong>
+      <span>{{.RoleLabel}}</span>
+      <a class="small" href="{{base}}/profil">Profil saya</a>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "dashboard"}}active{{end}}" {{if eq .ActiveNav "dashboard"}}aria-current="page"{{end}} href="{{base}}/admin"><i class="bi bi-grid" aria-hidden="true"></i> Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "reports"}}active{{end}}" {{if eq .ActiveNav "reports"}}aria-current="page"{{end}} href="{{base}}/admin/reports"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Laporan{{if gt .PendingCount 0}} <span class="admin-pending-badge">{{.PendingCount}}</span>{{end}}</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "categories"}}active{{end}}" {{if eq .ActiveNav "categories"}}aria-current="page"{{end}} href="{{base}}/admin/categories"><i class="bi bi-tags" aria-hidden="true"></i> Kategori</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "facilities"}}active{{end}}" {{if eq .ActiveNav "facilities"}}aria-current="page"{{end}} href="{{base}}/admin/facilities"><i class="bi bi-geo-alt" aria-hidden="true"></i> Fasilitas</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "contacts"}}active{{end}}" {{if eq .ActiveNav "contacts"}}aria-current="page"{{end}} href="{{base}}/admin/contacts"><i class="bi bi-telephone" aria-hidden="true"></i> Kontak Darurat</a></li>
+      <li class="nav-item"><span class="admin-nav-label">Geografi</span></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "regions"}}active{{end}}" {{if eq .ActiveNav "regions"}}aria-current="page"{{end}} href="{{base}}/admin/regions"><i class="bi bi-map" aria-hidden="true"></i> Wilayah</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "zones"}}active{{end}}" {{if eq .ActiveNav "zones"}}aria-current="page"{{end}} href="{{base}}/admin/zones"><i class="bi bi-bounding-box" aria-hidden="true"></i> Zona</a></li>
+       <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "special-areas"}}active{{end}}" {{if eq .ActiveNav "special-areas"}}aria-current="page"{{end}} href="{{base}}/admin/special-areas"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Area Khusus</a></li>
+       <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "dedicated-maps"}}active{{end}}" {{if eq .ActiveNav "dedicated-maps"}}aria-current="page"{{end}} href="{{base}}/admin/dedicated-maps"><i class="bi bi-map" aria-hidden="true"></i> Peta Tematik</a></li>
+      <li class="nav-item"><span class="admin-nav-label">Sistem</span></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "pages"}}active{{end}}" {{if eq .ActiveNav "pages"}}aria-current="page"{{end}} href="{{base}}/admin/pages"><i class="bi bi-file-earmark-richtext" aria-hidden="true"></i> Halaman</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "telegram"}}active{{end}}" {{if eq .ActiveNav "telegram"}}aria-current="page"{{end}} href="{{base}}/admin/telegram"><i class="bi bi-telegram" aria-hidden="true"></i> Telegram</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "stats"}}active{{end}}" {{if eq .ActiveNav "stats"}}aria-current="page"{{end}} href="{{base}}/admin/stats"><i class="bi bi-graph-up" aria-hidden="true"></i> Statistik</a></li>
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "security"}}active{{end}}" {{if eq .ActiveNav "security"}}aria-current="page"{{end}} href="{{base}}/admin/security"><i class="bi bi-shield-lock" aria-hidden="true"></i> Keamanan</a></li>
+      {{if eq .Role "superadmin"}}
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "users"}}active{{end}}" {{if eq .ActiveNav "users"}}aria-current="page"{{end}} href="{{base}}/admin/users"><i class="bi bi-people" aria-hidden="true"></i> Pengguna</a></li>
+      {{end}}
+      <li class="nav-item"><a class="nav-link {{if eq .ActiveNav "settings"}}active{{end}}" {{if eq .ActiveNav "settings"}}aria-current="page"{{end}} href="{{base}}/admin/settings"><i class="bi bi-gear" aria-hidden="true"></i> Pengaturan</a></li>
+    </ul>
+    <button type="button" class="kcd-tour-start admin-tour-button"><i class="bi bi-signpost-2" aria-hidden="true"></i> Tur halaman</button>
+    <form method="POST" action="{{base}}/keluar" class="admin-logout">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar</button>
+    </form>
+  </div>
+</nav>
+{{end}}
+
+{{define "auth_hero"}}
+<aside class="auth-hero" aria-label="Informasi {{.AppName}}">
+  <img src="{{asset "img/hero-duty.jpg"}}" alt="Sosok memegang cahaya sebagai simbol tanggung jawab" loading="lazy" width="1280" height="723">
+  <div class="auth-hero-copy"><p class="eyebrow">Cura · Honor · Veritas</p><h2>Jaga yang penting bersama.</h2><blockquote lang="la">“{{.PassLatin}}”</blockquote><small>{{.PassTranslation}}</small></div>
+</aside>
+{{end}}
+
+{{define "auth_theme"}}
+<button type="button" class="kcd-theme-toggle auth-theme-toggle" id="kcdThemeToggle" aria-pressed="false" aria-label="Aktifkan mode malam"><i class="bi bi-moon-stars" aria-hidden="true"></i><span>Malam</span></button>
+{{end}}
+
+{{define "head_common"}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('kcd-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6v10c0 7 5 12 12 14 7-2 12-7 12-14V6z' fill='%23212529'/%3E%3Cpath d='M16 6 8 8.8V16c0 4.8 3.3 8.3 8 9.8 4.7-1.5 8-5 8-9.8V8.8z' fill='%23ffc107'/%3E%3C/svg%3E">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="{{asset "css/app.css"}}" rel="stylesheet">
+<script>window.KCD_BASE = '{{base}}';</script>
+{{end}}
+
+{{define "head_map"}}
+{{template "head_common" .}}
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+{{end}}
+
+{{define "foot_common"}}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{asset "js/main.js"}}"></script>
+<script src="{{asset "js/tour.js"}}"></script>
+{{end}}
+
+{{define "foot_map"}}
+{{template "foot_common" .}}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{{end}}

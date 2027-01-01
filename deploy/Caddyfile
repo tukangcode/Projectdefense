@@ -1,0 +1,43 @@
+# Caddyfile — reverse proxy for Kukar Civil Defense
+#
+# Replace kcd.example.id with the real domain, then:
+#   sudo cp Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# SSE (/api/events) needs buffering disabled. Caddy's reverse_proxy streams by
+# default, but `flush_interval -1` makes it explicit and keeps events instant.
+
+kcd.example.id {
+	encode zstd gzip
+
+	# Server-Sent Events must not be buffered or compressed.
+	@events path /api/events
+	handle @events {
+		reverse_proxy 127.0.0.1:8080 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Uploads are user images — cache briefly, never index.
+	@uploads path /uploads/*
+	header @uploads Cache-Control "public, max-age=86400"
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/kcd.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

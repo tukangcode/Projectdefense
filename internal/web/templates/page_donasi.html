@@ -1,0 +1,20 @@
+{{define "page_donasi.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <article class="card public-prose-card"><div class="card-body p-4 p-md-5">
+    <p class="modern-card-label">Dukungan masyarakat</p>
+    <h1 class="h2 fw-bold">{{if .PageDoc}}{{.PageDoc.Title}}{{else}}Donasi{{end}}</h1>
+    {{if .BodyHTML}}
+    <div class="content-body mt-3">{{.BodyHTML}}</div>
+    {{else}}
+    <div class="kcd-empty-state text-start mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i><h2 class="h5">Informasi donasi belum tersedia</h2><p class="mb-0">Kunjungi kembali halaman ini untuk mendapatkan informasi terbaru.</p></div>
+    {{end}}
+  </div></article>
+</main>
+{{template "footer_public" .}}
+{{template "foot_common" .}}
+</body></html>
+{{end}}

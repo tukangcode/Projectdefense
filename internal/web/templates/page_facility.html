@@ -1,0 +1,41 @@
+{{define "page_facility.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{base}}/">Beranda</a></li><li class="breadcrumb-item"><a href="{{base}}/facilities">Fasilitas</a></li><li class="breadcrumb-item active" aria-current="page">Detail fasilitas</li></ol></nav>
+  <div class="row g-4">
+    <article class="col-lg-7">
+      <div class="card public-detail-card"><div class="card-body p-4">
+        <p class="detail-kicker mb-2">{{index $.FacilityTypes .Facility.Type}}</p>
+        <h1 class="h2 fw-bold">{{.Facility.Name}}</h1>
+        <dl class="detail-meta">
+          <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Wilayah</dt><dd>{{.Facility.Region}}</dd></div>
+          {{if .Facility.Address}}<div><dt><i class="bi bi-signpost" aria-hidden="true"></i> Alamat</dt><dd>{{.Facility.Address}}</dd></div>{{end}}
+          {{if .Facility.Phone}}<div><dt><i class="bi bi-telephone" aria-hidden="true"></i> Telepon</dt><dd><a href="tel:{{.Facility.Phone}}">{{.Facility.Phone}}</a></dd></div>{{end}}
+        </dl>
+        {{if .Facility.Description}}<section class="detail-section" aria-labelledby="facility-description"><h2 id="facility-description" class="h5 fw-bold">Informasi fasilitas</h2><p class="detail-description mb-0">{{.Facility.Description}}</p></section>{{end}}
+        {{if .Facility.PhotoPath}}<section class="detail-section" aria-labelledby="facility-photo-title"><h2 id="facility-photo-title" class="h5 fw-bold">Foto fasilitas</h2><img src="{{base}}/{{.Facility.PhotoPath}}" alt="Foto {{.Facility.Name}}" class="detail-photo"></section>{{end}}
+      </div></div>
+    </article>
+    <aside class="col-lg-5" aria-labelledby="facility-location-title">
+      <section class="card public-detail-card"><div class="card-body">
+        <h2 id="facility-location-title" class="h5 fw-bold">Lokasi fasilitas</h2>
+        <div id="facilityMap" class="detail-map detail-map-facility" role="region" aria-label="Peta lokasi {{.Facility.Name}}"></div>
+        <a class="btn btn-outline-dark w-100 mt-3" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q={{.Facility.Latitude}},{{.Facility.Longitude}}">Buka Google Maps <span class="visually-hidden">(tab baru)</span></a>
+      </div></section>
+    </aside>
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script>
+var map=L.map('facilityMap').setView([{{.Facility.Latitude}},{{.Facility.Longitude}}],14);
+var osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri',maxZoom:19});
+L.control.layers({OpenStreetMap:osm,'Satelit':sat}).addTo(map);
+L.marker([{{.Facility.Latitude}},{{.Facility.Longitude}}], {title: {{jsVal .Facility.Name}}, alt: {{jsVal .Facility.Name}}, icon:L.divIcon({html:'<div class="custom-marker kcd-detail-marker"><i class="bi bi-geo-alt-fill"></i></div>',className:'',iconSize:[44,44],iconAnchor:[22,40]})}).addTo(map);
+</script>
+</body></html>
+{{end}}

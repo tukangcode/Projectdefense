@@ -1,0 +1,93 @@
+{{define "page_admin_categories.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3">Kategori Laporan</h1>
+  <div class="alert alert-light border small mb-3">
+    Kategori menentukan warna penanda di peta, ikon, dan <strong>TTL</strong> (auto-<em>selesai</em> setelah N jam).
+    TTL kosong = laporan tidak kedaluwarsa otomatis.
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table mb-0 align-middle">
+        <thead><tr><th>Kategori</th><th>TTL</th><th>Laporan</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {{range .Categories}}
+        <tr>
+          <td>
+            <span class="badge kcd-admin-icon me-1" style="--kcd-category-color:{{.Color}}">{{kcdIcon .Icon}}</span>
+            <strong>{{.Name}}</strong>
+            <div class="small text-muted">{{.Slug}}{{if .Description}} · {{.Description}}{{end}}</div>
+          </td>
+          <td class="small">{{if .DefaultTTLHours}}{{.DefaultTTLHours}} jam{{else}}<span class="text-muted">—</span>{{end}}</td>
+          <td>{{index $.Counts .ID}}</td>
+          <td>{{if .IsActive}}<span class="badge bg-success">aktif</span>{{else}}<span class="badge bg-secondary">nonaktif</span>{{end}}</td>
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{base}}/admin/categories?edit={{.ID}}">Edit</a>
+            <form class="d-inline" method="POST" action="{{base}}/admin/categories/{{.ID}}/delete" onsubmit="return confirm('Hapus kategori {{.Name}}?')">
+              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+              <button class="btn btn-sm btn-outline-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {{else}}<tr><td colspan="5" class="text-muted">Belum ada kategori</td></tr>{{end}}
+        </tbody>
+      </table></div></div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h5 fw-bold mb-3">{{if .IsEdit}}Edit{{else}}Tambah{{end}} Kategori</h2>
+        <form method="POST" action="{{base}}/admin/categories">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="id" value="{{.Edit.ID}}">
+          <div class="mb-2"><label class="form-label" for="catName">Nama kategori</label><input id="catName" name="name" class="form-control" required value="{{.Edit.Name}}"></div>
+          <div class="mb-2"><label class="form-label" for="catSlug">Slug (opsional)</label><input id="catSlug" name="slug" class="form-control" value="{{.Edit.Slug}}"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-4"><label class="form-label" for="catColor">Warna peta</label><input id="catColor" name="color" type="color" class="form-control form-control-color w-100" value="{{.Edit.Color}}"></div>
+             <div class="col-8"><label class="form-label" for="catIcon">Ikon kejadian</label><input id="catIcon" name="icon" class="form-control" value="{{.Edit.Icon}}" aria-describedby="catIconHelp" list="kcdIconChoices"><div id="catIconHelp" class="form-text">Pilih ikon yang paling mudah dikenali di peta. Ikon SVG KCD dipakai untuk marker laporan.</div>
+             <datalist id="kcdIconChoices">
+               <option value="power"><option value="water"><option value="fire"><option value="crash"><option value="riot"><option value="police"><option value="aparat"><option value="road"><option value="alert"><option value="theft"><option value="question"><option value="economic-activity"><option value="fish"><option value="market"><option value="supermarket"><option value="tumpah"><option value="distributor"><option value="producer"><option value="gang"><option value="risk"><option value="eco"><option value="shield-heart"><option value="report"><option value="bolt"><option value="traffic-cone">
+             </datalist></div>
+          </div>
+          <div class="mb-2"><label class="form-label" for="catDescription">Deskripsi singkat (opsional)</label><input id="catDescription" name="description" class="form-control" value="{{.Edit.Description}}"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" for="catSort">Urutan</label><input id="catSort" name="sort_order" type="number" class="form-control" value="{{.Edit.SortOrder}}"></div>
+            <div class="col-6"><label class="form-label" for="catTTL">TTL (jam)</label><input id="catTTL" name="default_ttl_hours" type="number" min="0" class="form-control" value="{{if .Edit.DefaultTTLHours}}{{.Edit.DefaultTTLHours}}{{end}}" aria-describedby="catTTLHelp"><div id="catTTLHelp" class="form-text">0 atau kosong = tanpa kedaluwarsa.</div></div>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="catActive" {{if .Edit.IsActive}}checked{{end}}>
+            <label for="catActive" class="form-check-label">Aktif (tampil di filter &amp; legenda)</label>
+          </div>
+          <button class="btn btn-dark w-100">Simpan</button>
+          {{if .IsEdit}}<a href="{{base}}/admin/categories" class="btn btn-outline-secondary w-100 mt-2">Batal edit</a>{{end}}
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main></div></div>
+{{template "foot_common" .}}
+<script>
+(function () {
+  var input = document.getElementById('catIcon');
+  if (!input) return;
+  var icons = ['power','water','fire','crash','riot','police','aparat','road','alert','theft','question','economic-activity','report'];
+  var wrap = document.createElement('div');
+  wrap.className = 'kcd-icon-picker';
+  icons.forEach(function (name) {
+    var button = document.createElement('button');
+    button.type = 'button'; button.className = 'kcd-icon-choice'; button.title = name; button.setAttribute('aria-label', 'Gunakan ikon ' + name);
+    button.innerHTML = '<svg class="kcd-svg-icon" aria-hidden="true"><use href="{{asset "img/kcd-icons.svg#"}}' + name + '"></use></svg><span>' + name + '</span>';
+    button.addEventListener('click', function () { input.value = name; input.dispatchEvent(new Event('change')); });
+    wrap.appendChild(button);
+  });
+  input.parentNode.appendChild(wrap);
+})();
+</script>
+</body></html>
+{{end}}

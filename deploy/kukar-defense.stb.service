@@ -1,0 +1,23 @@
+[Unit]
+Description=Kukar Civil Defense
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kcd
+Group=kcd
+WorkingDirectory=/opt/kcd
+EnvironmentFile=/opt/kcd/.env
+ExecStart=/opt/kcd/kukar-defense
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/kcd/data
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

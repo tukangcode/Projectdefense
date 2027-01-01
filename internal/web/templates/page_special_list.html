@@ -1,0 +1,94 @@
+{{define "page_special_list.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title><meta name="description" content="{{.AreaType.Tagline}}"></head>
+<body class="special-modern" style="--area-color:{{.AreaType.Color}}">
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <header class="special-hero">
+    <div><p class="modern-card-label">{{kcdIcon .AreaType.Icon}} Informasi area KCD</p><h1>{{.AreaType.Label}}</h1><p>{{.AreaType.Tagline}}</p></div>
+    <div class="special-count"><strong>{{len .Areas}}</strong><span>area dipetakan</span></div>
+  </header>
+  <div class="special-view-switch" role="group" aria-label="Pilih tampilan area">
+    <button type="button" class="active" data-area-view="list" aria-pressed="true"><i class="bi bi-list-ul" aria-hidden="true"></i> Daftar area</button>
+    <button type="button" data-area-view="map" aria-pressed="false"><i class="bi bi-map" aria-hidden="true"></i> Peta</button>
+  </div>
+  <div class="special-list-layout">
+    <section class="special-map-panel" aria-labelledby="area-map-title">
+      <div class="special-panel-head"><h2 id="area-map-title">Peta {{.AreaType.Label}}</h2><span>Klik area untuk detail</span></div>
+      <div id="areaListMap" role="region" aria-label="Peta {{.AreaType.Label}} Kutai Kartanegara"></div>
+      <div id="areaListError" class="special-map-message" role="alert" hidden><span>Peta area tidak dapat dimuat. Periksa koneksi lalu coba lagi.</span><button type="button" id="areaListRetry">Coba lagi</button></div>
+    </section>
+    <section class="special-cards-panel" aria-labelledby="area-list-title">
+      <div class="special-panel-head"><h2 id="area-list-title">Daftar area</h2><span>{{len .Areas}} area</span></div>
+      <div class="special-area-list">{{range .Areas}}
+        <article class="special-area-card">
+          {{if .PhotoPath}}<img src="{{base}}/{{.PhotoPath}}" class="special-area-thumb" alt="Foto {{.Name}}" loading="lazy" width="88" height="64">{{else}}<div class="special-area-icon" aria-hidden="true">{{kcdIcon $.AreaType.Icon}}</div>{{end}}
+          <div class="special-area-content"><h3>{{.Name}}</h3>{{if .Title}}<p>{{.Title}}</p>{{end}}
+            <div class="special-area-actions"><a href="{{base}}/{{$.AreaType.Key}}/{{.Slug}}">Buka detail <i class="bi bi-arrow-right" aria-hidden="true"></i></a><a href="{{base}}/map?area={{.Slug}}" aria-label="Lihat {{.Name}} di peta"><i class="bi bi-map" aria-hidden="true"></i> Peta</a></div>
+          </div>
+        </article>{{else}}
+        <div class="special-empty">{{kcdIcon .AreaType.Icon}}<h3>{{.AreaType.EmptyText}}</h3><p>Area yang telah ditambahkan dan diaktifkan petugas akan tampil di halaman ini.</p><a href="{{base}}/map">Buka peta umum</a></div>{{end}}
+      </div>
+    </section>
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+<script>
+(function () {
+  var AREA_TYPE = {{jsVal .AreaType.Key}};
+  var AREA_COLOR = {{jsVal .AreaType.Color}};
+  var map = L.map('areaListMap', { center: [-0.45, 117.0], zoom: 10, scrollWheelZoom: false });
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19
+  }).addTo(map);
+  var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Esri', maxZoom: 19 });
+  L.control.layers({ OpenStreetMap: osm, 'Satelit': sat }).addTo(map);
+  window.kcdAreaListMap = map;
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+  function setError(show) { document.getElementById('areaListError').hidden = !show; }
+  function loadAreas() {
+    setError(false);
+    fetch('{{base}}/api/map?event_window=1y&show_completed=1', { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var areas = (data.special_areas || []).filter(function (a) { return a.type === AREA_TYPE; });
+        var bounds = [];
+        areas.forEach(function (a) {
+          if (!a.geojson) return;
+          try {
+            var gj = typeof a.geojson === 'string' ? JSON.parse(a.geojson) : a.geojson;
+            var layer = L.geoJSON(gj, { style: { color: a.color || AREA_COLOR, weight: 2, fillColor: a.color || AREA_COLOR, fillOpacity: 0.2 } });
+            layer.bindPopup('<div class="special-popup"><strong>' + esc(a.name) + '</strong>' + (a.title ? '<span>' + esc(a.title) + '</span>' : '') + '<a href="{{base}}/' + esc(a.type) + '/' + esc(a.slug) + '">Buka detail area</a></div>');
+            layer.addTo(map);
+            bounds.push(layer.getBounds());
+          } catch (e) { /* Skip only the malformed area, keep the rest of the map. */ }
+        });
+        if (bounds.length) {
+          var all = bounds[0];
+          for (var i = 1; i < bounds.length; i++) all.extend(bounds[i]);
+          map.fitBounds(all.pad(0.16));
+        }
+      })
+      .catch(function () { setError(true); });
+  }
+  document.getElementById('areaListRetry').addEventListener('click', loadAreas);
+  document.querySelectorAll('[data-area-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var showMap = btn.getAttribute('data-area-view') === 'map';
+      document.querySelectorAll('[data-area-view]').forEach(function (other) {
+        var active = other === btn;
+        other.classList.toggle('active', active);
+        other.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.body.classList.toggle('show-area-map', showMap);
+      document.body.classList.toggle('show-area-list', !showMap);
+      if (showMap) setTimeout(function () { map.invalidateSize(); }, 100);
+    });
+  });
+  document.body.classList.add('show-area-list');
+  loadAreas();
+})();
+</script>
+</body></html>
+{{end}}

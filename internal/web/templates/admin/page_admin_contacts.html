@@ -1,0 +1,59 @@
+{{define "page_admin_contacts.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3">Kontak Darurat</h1>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Nama</th><th>Telepon</th><th>PIC</th><th>Wilayah</th><th></th></tr></thead>
+        <tbody>
+        {{range .Contacts}}
+        <tr>
+          <td>{{.Name}}<div class="small text-muted">{{.Category}}</div></td>
+          <td>{{.Phone}}</td>
+          <td>{{.PicName}}</td>
+          <td>{{.Region}}</td>
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{base}}/admin/contacts?edit={{.ID}}">Edit</a>
+            <form class="d-inline" method="POST" action="{{base}}/admin/contacts/{{.ID}}/delete" onsubmit="return confirm('Hapus?')">
+              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+              <button class="btn btn-sm btn-outline-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {{else}}<tr><td colspan="5" class="text-muted">Belum ada kontak</td></tr>{{end}}
+        </tbody>
+      </table></div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h5 fw-bold">{{if .IsEdit}}Edit{{else}}Tambah{{end}} Kontak</h2>
+        <form method="POST" action="{{base}}/admin/contacts">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="id" value="{{.Edit.ID}}">
+          <div class="mb-2"><label class="form-label" for="contactName">Nama instansi</label><input id="contactName" name="name" class="form-control" required value="{{.Edit.Name}}"></div>
+          <div class="mb-2"><label class="form-label" for="contactPhone">Telepon</label><input id="contactPhone" name="phone" type="tel" class="form-control" required value="{{.Edit.Phone}}"></div>
+          <div class="mb-2"><label class="form-label" for="contactCategory">Kategori</label><input id="contactCategory" name="category" class="form-control" value="{{.Edit.Category}}"></div>
+          <div class="mb-2"><label class="form-label" for="contactPIC">Penanggung jawab</label><input id="contactPIC" name="pic_name" class="form-control" value="{{.Edit.PicName}}"></div>
+          <div class="mb-2"><label class="form-label" for="contactAddress">Alamat</label><input id="contactAddress" name="address" class="form-control" value="{{.Edit.Address}}"></div>
+          <div class="mb-2"><label class="form-label" for="contactRegion">Wilayah</label><input id="contactRegion" name="region" class="form-control" list="regionList" value="{{.Edit.Region}}">
+            <datalist id="regionList"><option value="Semua Wilayah">{{range .Regions}}<option value="{{.}}">{{end}}</datalist>
+          </div>
+          <div class="mb-2"><label class="form-label" for="contactNotes">Catatan</label><textarea id="contactNotes" name="notes" class="form-control" rows="2">{{.Edit.Notes}}</textarea></div>
+          <div class="mb-2"><label class="form-label" for="contactSort">Urutan</label><input id="contactSort" name="sort_order" type="number" class="form-control" value="{{.Edit.SortOrder}}"></div>
+          <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="ca" {{if .Edit.IsActive}}checked{{end}}><label for="ca" class="form-check-label">Aktif</label></div>
+          <button class="btn btn-dark w-100">Simpan</button>
+          {{if .IsEdit}}<a href="{{base}}/admin/contacts" class="btn btn-outline-secondary w-100 mt-2">Batal edit</a>{{end}}
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main></div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

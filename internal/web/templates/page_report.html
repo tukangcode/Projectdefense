@@ -1,0 +1,71 @@
+{{define "page_report.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>
+{{template "nav_public" .}}
+<main id="konten" class="container py-4 py-md-5" tabindex="-1">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{base}}/">Beranda</a></li><li class="breadcrumb-item"><a href="{{base}}/map">Peta</a></li><li class="breadcrumb-item active" aria-current="page">Detail laporan</li></ol></nav>
+  <div class="row g-4">
+    <article class="col-lg-8">
+      <div class="card public-detail-card">
+        <div class="card-body p-4">
+          <header>
+            <p class="detail-kicker mb-2">Detail laporan kejadian</p>
+            <h1 class="h2 fw-bold">{{.Report.Title}}</h1>
+            <div class="d-flex flex-wrap gap-2 my-3">
+              <span class="badge kcd-category-badge" style="--kcd-category-color:{{.Report.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.Report.CategoryName}}</span>
+              <span class="badge {{statusBadge .Report.Status}}">{{statusLabel .Report.Status}}</span>
+              <span class="badge bg-light text-dark border">{{.Report.Region}}</span>
+            </div>
+          </header>
+          <dl class="detail-meta">
+            <div><dt><i class="bi bi-clock" aria-hidden="true"></i> Waktu kejadian</dt><dd>{{formatDT .Report.IncidentTime}}</dd></div>
+            <div><dt><i class="bi bi-calendar" aria-hidden="true"></i> Dilaporkan</dt><dd>{{formatDT .Report.CreatedAt}}</dd></div>
+            <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Lokasi</dt><dd>{{if .Report.LocationName}}{{.Report.LocationName}}{{else}}{{.Report.Region}}{{end}}</dd></div>
+            {{if .Report.Source}}<div><dt><i class="bi bi-link-45deg" aria-hidden="true"></i> Sumber</dt><dd>{{.Report.Source}}</dd></div>{{end}}
+            {{if .Report.RadiusMiles}}<div><dt><i class="bi bi-broadcast" aria-hidden="true"></i> Radius pencarian</dt><dd>{{radiusLabel .Report.RadiusMiles}} dari lokasi terakhir</dd></div>{{end}}
+          </dl>
+          <section class="detail-section" aria-labelledby="description-title">
+            <h2 id="description-title" class="h5 fw-bold">Deskripsi</h2>
+            <p class="detail-description mb-0">{{if .Report.Description}}{{.Report.Description}}{{else}}Tidak ada deskripsi.{{end}}</p>
+          </section>
+          {{if .Report.PhotoPath}}
+          <section class="detail-section" aria-labelledby="evidence-title">
+            <h2 id="evidence-title" class="h5 fw-bold">Dokumentasi kejadian</h2>
+            <img src="{{base}}/{{.Report.PhotoPath}}" class="detail-photo" alt="Dokumentasi kejadian: {{.Report.Title}}">
+          </section>
+          {{end}}
+        </div>
+      </div>
+    </article>
+    <aside class="col-lg-4" aria-labelledby="location-title">
+      <section class="card public-detail-card">
+        <div class="card-body">
+          <h2 id="location-title" class="h5 fw-bold">Lokasi kejadian</h2>
+          {{if and .Report.Latitude .Report.Longitude}}
+          <div id="mapDetail" class="detail-map" role="region" aria-label="Peta lokasi {{.Report.Title}}"></div>
+          <a class="btn btn-outline-dark w-100 mt-3" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q={{.Report.Latitude}},{{.Report.Longitude}}">Buka Google Maps <span class="visually-hidden">(tab baru)</span></a>
+          {{else}}<p class="text-muted mb-0">Koordinat lokasi tidak tersedia.</p>{{end}}
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+{{template "footer_public" .}}
+{{template "foot_map" .}}
+{{if and .Report.Latitude .Report.Longitude}}
+<script>
+var map=L.map('mapDetail').setView([{{.Report.Latitude}},{{.Report.Longitude}}],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+L.marker([{{.Report.Latitude}},{{.Report.Longitude}}], {title: {{jsVal .Report.Title}}, alt: {{jsVal .Report.Title}}, icon:L.divIcon({html:'<div class="custom-marker kcd-detail-marker"><i class="bi bi-geo-alt-fill"></i></div>',className:'',iconSize:[44,44],iconAnchor:[22,40]})}).addTo(map);
+{{if .Report.RadiusMiles}}
+// Amber alert: show the search radius around the last known location.
+var kcdRadiusMiles = {{radiusNum .Report.RadiusMiles}};
+var kcdRadiusMeters = kcdRadiusMiles * 1609.344;
+L.circle([{{.Report.Latitude}},{{.Report.Longitude}}], {radius: kcdRadiusMeters, color:'#d63384', weight:2, fillColor:'#d63384', fillOpacity:0.12}).addTo(map);
+map.fitBounds(L.circle([{{.Report.Latitude}},{{.Report.Longitude}}], {radius: kcdRadiusMeters}).getBounds(), {maxZoom:14});
+{{end}}
+</script>
+{{end}}
+</body></html>
+{{end}}

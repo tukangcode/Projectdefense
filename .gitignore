@@ -1,0 +1,64 @@
+# Binaries
+/bin/
+/komodos
+/komodos-linux
+/kukar-defense
+/kukar-defense-linux
+/kukar-defense.exe
+/import-dump
+/simulate
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Data / secrets / credentials
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.secret
+data/
+backups/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+*.bak-*
+/*.sql
+*.dump.sql
+*.log
+
+# Uploads
+web/uploads/
+data/uploads/
+
+# Linux deploy output
+/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Local Taste Skill tooling and visual-audit artifacts
+.taste-skill/
+
+# Go
+vendor/
+coverage.out
+*.test

@@ -1,0 +1,125 @@
+{{define "page_admin_regions.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title>
+</head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-2">Wilayah (batas administratif)</h1>
+  <div class="alert alert-light border small mb-3">
+    <strong>Wilayah ≠ Zona.</strong> Wilayah adalah batas administratif (Tenggarong, Loa Kulu, …),
+    Zona adalah overlay operasi (wabah / safe / inti).
+    <ul class="mb-0 mt-1">
+      <li>Gambar batas dengan klik-titik seperti Zona. Boleh dikosongkan dulu — wilayah tetap bisa dipakai di dropdown laporan.</li>
+      <li>Pin laporan/fasilitas bisa otomatis masuk wilayah lewat <em>Deteksi dari pin</em> (poligon terkecil yang memuat titik menang).</li>
+      <li>Ganti nama wilayah akan menyinkronkan kolom <code>region</code> pada laporan &amp; fasilitas lama.</li>
+    </ul>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-3"><div class="list-group list-group-flush">
+        {{range .Regions2}}
+        <div class="list-group-item d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge me-1" style="background:{{.Color}}">&nbsp;</span>
+            <strong>{{.Name}}</strong>
+            {{if .HasPolygon}}<span class="badge bg-success ms-1">poligon</span>{{else}}<span class="badge bg-secondary ms-1">belum digambar</span>{{end}}
+            <div class="small text-muted">{{.Slug}} · sort {{.SortOrder}} · {{if .IsActive}}aktif{{else}}nonaktif{{end}}</div>
+          </div>
+          <div class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{base}}/admin/regions?edit={{.ID}}">Edit</a>
+            <form class="d-inline" method="POST" action="{{base}}/admin/regions/{{.ID}}/delete" onsubmit="return confirm('Hapus wilayah {{.Name}}?')">
+              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+              <button class="btn btn-sm btn-outline-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {{else}}<div class="list-group-item text-muted">Belum ada wilayah</div>{{end}}
+      </div></div>
+      <a href="{{base}}/admin/regions" class="btn btn-outline-secondary btn-sm w-100">+ Wilayah baru</a>
+    </div>
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h5 fw-bold mb-3">{{if .IsEdit}}Edit{{else}}Tambah{{end}} Wilayah</h2>
+        <form method="POST" action="{{base}}/admin/regions" id="regionForm">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="id" value="{{.Edit.ID}}">
+          <div class="row g-2 mb-2">
+            <div class="col-md-5"><label class="form-label" for="regionName">Nama wilayah</label><input id="regionName" name="name" class="form-control" required value="{{.Edit.Name}}"></div>
+            <div class="col-md-3"><label class="form-label" for="regionSlug">Slug (opsional)</label><input id="regionSlug" name="slug" class="form-control" value="{{.Edit.Slug}}"></div>
+            <div class="col-md-2"><label class="form-label" for="regionColor">Warna</label><input name="color" id="regionColor" type="color" class="form-control form-control-color w-100" value="{{.Edit.Color}}"></div>
+            <div class="col-md-2"><label class="form-label" for="regionSort">Urutan</label><input id="regionSort" name="sort_order" type="number" class="form-control" value="{{.Edit.SortOrder}}"></div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <button type="button" class="btn btn-sm btn-success" id="btnClosePoly" disabled><i class="bi bi-check2-circle"></i> Tutup ring</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnUndo" disabled><i class="bi bi-arrow-counterclockwise"></i> Undo</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnClear"><i class="bi bi-trash"></i> Hapus gambar</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="btnSat" aria-pressed="false">Satelit</button>
+            <span class="kcd-hint text-muted" id="drawHint" aria-live="polite">Klik peta untuk titik pertama batas wilayah…</span>
+          </div>
+
+          <div id="regionDrawMap" class="kcd-draw-map"></div>
+          <textarea name="geojson" id="geojsonField" class="d-none">{{.Edit.GeoJSON}}</textarea>
+
+          <details class="mt-2">
+            <summary class="small text-muted">Lanjutan: edit GeoJSON mentah</summary>
+            <label class="form-label visually-hidden" for="geojsonVisible">GeoJSON mentah wilayah</label>
+            <textarea id="geojsonVisible" class="form-control font-monospace mt-2" rows="5" aria-describedby="regionGeoHelp"></textarea>
+            <div id="regionGeoHelp" class="form-text">Alternatif keyboard: masukkan poligon sebagai GeoJSON.</div>
+          </details>
+
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="ra" {{if .Edit.IsActive}}checked{{end}}>
+            <label for="ra" class="form-check-label">Aktif</label>
+          </div>
+          <button class="btn btn-dark w-100 mt-3" type="submit">Simpan wilayah</button>
+          {{if .IsEdit}}<a href="{{base}}/admin/regions" class="btn btn-outline-secondary w-100 mt-2">Batal</a>{{end}}
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main></div></div>
+{{template "foot_map" .}}
+<script src="{{asset "js/polygon-draw.js"}}"></script>
+<script>
+(function () {
+  var form = document.getElementById('regionForm');
+  var colorEl = document.getElementById('regionColor');
+  var editId = parseInt(form.querySelector('input[name=id]').value || '0', 10) || 0;
+
+  KCDPolygonDraw.create({
+    mapId: 'regionDrawMap',
+    center: [-0.45, 117.0],
+    zoom: 10,
+    colorEl: colorEl,
+    color: function () { return colorEl.value || '#0d6efd'; },
+    geoField: '#geojsonField',
+    geoVisible: '#geojsonVisible',
+    hint: '#drawHint',
+    form: form,
+    allowHoles: false,
+    requireGeometry: false,
+    buttons: {
+      close: '#btnClosePoly',
+      undo: '#btnUndo',
+      clear: '#btnClear',
+      sat: '#btnSat'
+    },
+    props: function () {
+      var n = form.querySelector('input[name=name]');
+      return { name: n ? n.value : '' };
+    },
+    context: {
+      url: '{{base}}/api/map?event_window=1y&show_completed=1',
+      key: 'regions',
+      excludeId: editId,
+      color: '#adb5bd'
+    }
+  });
+})();
+</script>
+</body></html>
+{{end}}

@@ -1,0 +1,30 @@
+{{define "page_admin_pages.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3">Halaman CMS</h1>
+  <nav class="mb-3" aria-label="Pilih halaman CMS">
+    <a class="btn btn-sm {{if eq .PageDoc.Slug "about"}}btn-dark{{else}}btn-outline-dark{{end}}" href="{{base}}/admin/pages?slug=about" {{if eq .PageDoc.Slug "about"}}aria-current="page"{{end}}>Tentang</a>
+    <a class="btn btn-sm {{if eq .PageDoc.Slug "donasi"}}btn-dark{{else}}btn-outline-dark{{end}}" href="{{base}}/admin/pages?slug=donasi" {{if eq .PageDoc.Slug "donasi"}}aria-current="page"{{end}}>Donasi</a>
+  </nav>
+  <div class="card border-0 shadow-sm"><div class="card-body">
+    <form method="POST" action="{{base}}/admin/pages">
+      <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+      <input type="hidden" name="slug" value="{{.PageDoc.Slug}}">
+      <div class="mb-3"><label class="form-label" for="pageTitle">Judul</label><input id="pageTitle" name="title" class="form-control" required value="{{.PageDoc.Title}}"></div>
+      <div class="mb-3"><label class="form-label" for="pageBody">Isi (HTML sederhana)</label>
+        <textarea id="pageBody" name="body_html" class="form-control font-monospace" rows="14">{{.PageDoc.BodyHTML}}</textarea>
+        <div class="form-text">Gunakan tag dasar seperti &lt;p&gt;, &lt;a&gt;, &lt;ul&gt;, dan &lt;strong&gt;.</div>
+      </div>
+      <button class="btn btn-dark">Simpan</button>
+      <a class="btn btn-outline-secondary" href="{{base}}/{{.PageDoc.Slug}}" target="_blank" rel="noopener noreferrer">Lihat publik<span class="visually-hidden"> (tab baru)</span></a>
+    </form>
+  </div></div>
+</main></div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}

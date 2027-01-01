@@ -1,0 +1,161 @@
+{{define "page_admin_special_areas.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title>
+</head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-2">Area Khusus</h1>
+  <div class="alert alert-light border small mb-3">
+    <strong>Geng / Risiko / Ekonomi</strong> — poligon bertipe dengan halaman publik sendiri
+    (<code>/gang</code>, <code>/risk</code>, <code>/eco</code>). Gambar perimeter dengan klik-titik
+    seperti Zona. Isi judul, deskripsi, dan satu foto.
+    <div class="mt-1">Jumlah laporan di dalam area dihitung otomatis (bukan data tersimpan).</div>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    {{range .AreaTypes}}
+    <li class="nav-item">
+      <a class="nav-link {{if eq $.TypeKey .Key}}active{{end}}" href="{{base}}/admin/special-areas?type={{.Key}}" {{if eq $.TypeKey .Key}}aria-current="page"{{end}}>
+        <i class="bi bi-{{.Icon}}"></i> {{.Label}}
+        <span class="badge bg-secondary ms-1">{{index $.Counts .Key}}</span>
+      </a>
+    </li>
+    {{end}}
+  </ul>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-3"><div class="list-group list-group-flush">
+        {{range .Areas}}
+        <div class="list-group-item d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge me-1" style="background:{{.Color}}">&nbsp;</span>
+            <strong>{{.Name}}</strong>
+            <div class="small text-muted">{{.Slug}} · sort {{.SortOrder}} · {{if .IsActive}}aktif{{else}}nonaktif{{end}}</div>
+            {{if .PhotoPath}}<div class="small text-success">ada foto</div>{{end}}
+          </div>
+          <div class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{base}}/admin/special-areas?type={{$.TypeKey}}&edit={{.ID}}">Edit</a>
+            <form class="d-inline" method="POST" action="{{base}}/admin/special-areas/{{.ID}}/delete" onsubmit="return confirm('Hapus area {{.Name}}?')">
+              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+              <button class="btn btn-sm btn-outline-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {{else}}<div class="list-group-item text-muted">Belum ada area {{.AreaType.Label}}.</div>{{end}}
+      </div></div>
+      <a href="{{base}}/admin/special-areas?type={{.TypeKey}}" class="btn btn-outline-secondary btn-sm w-100">+ Area baru (reset gambar)</a>
+      {{if .IsEdit}}<a href="{{base}}/{{.AreaType.Key}}/{{.Edit.Slug}}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm w-100 mt-2">Lihat halaman publik<span class="visually-hidden"> (tab baru)</span></a>{{end}}
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h5 fw-bold mb-3">{{if .IsEdit}}Edit{{else}}Tambah{{end}} {{.AreaType.Label}}</h2>
+        <form method="POST" action="{{base}}/admin/special-areas" id="areaForm" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="id" value="{{.Edit.ID}}">
+          <input type="hidden" name="type" value="{{.TypeKey}}">
+
+          <div class="row g-2 mb-2">
+            <div class="col-md-5"><label class="form-label" for="areaName">Nama area</label><input id="areaName" name="name" class="form-control" required value="{{.Edit.Name}}"></div>
+            <div class="col-md-3"><label class="form-label" for="areaSlug">Slug (opsional)</label><input id="areaSlug" name="slug" class="form-control" value="{{.Edit.Slug}}"></div>
+            <div class="col-md-2"><label class="form-label" for="areaColor">Warna</label><input name="color" id="areaColor" type="color" class="form-control form-control-color w-100" value="{{.Edit.Color}}"></div>
+            <div class="col-md-2"><label class="form-label" for="areaSort">Urutan</label><input id="areaSort" name="sort_order" type="number" class="form-control" value="{{.Edit.SortOrder}}"></div>
+          </div>
+
+          <div class="mb-2"><label class="form-label" for="areaTitle">Subjudul singkat</label><input id="areaTitle" name="title" class="form-control" value="{{.Edit.Title}}"></div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <button type="button" class="btn btn-sm btn-success" id="btnClosePoly" disabled><i class="bi bi-check2-circle"></i> Tutup ring</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="btnHole" disabled><i class="bi bi-circle"></i> Tambah lubang</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnUndo" disabled><i class="bi bi-arrow-counterclockwise"></i> Undo</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnClear"><i class="bi bi-trash"></i> Hapus gambar</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="btnSat" aria-pressed="false">Satelit</button>
+            <span class="kcd-hint text-muted" id="drawHint" aria-live="polite">Klik peta untuk titik pertama perimeter…</span>
+          </div>
+
+          <div id="areaDrawMap" class="kcd-draw-map"></div>
+          <textarea name="geojson" id="geojsonField" class="d-none">{{.Edit.GeoJSON}}</textarea>
+          <div id="areaGeoError" class="text-danger small mt-2" role="alert" tabindex="-1" hidden></div>
+
+          <details class="mt-2">
+            <summary class="small text-muted">Lanjutan: edit GeoJSON mentah</summary>
+            <label class="form-label visually-hidden" for="geojsonVisible">GeoJSON mentah area</label>
+            <textarea id="geojsonVisible" class="form-control font-monospace mt-2" rows="5" aria-describedby="areaGeoHelp"></textarea>
+            <div id="areaGeoHelp" class="form-text">Alternatif keyboard: masukkan perimeter dan lubang sebagai GeoJSON.</div>
+          </details>
+
+          <div class="mt-3">
+            <label class="form-label" for="areaBody">Deskripsi (HTML sederhana)</label>
+            <textarea id="areaBody" name="body_html" class="form-control font-monospace" rows="6">{{.Edit.BodyHTML}}</textarea>
+            <div class="form-text">Tag dasar boleh: p, ul, li, strong, em, a, br.</div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label" for="areaPhoto">Foto</label>
+            <input id="areaPhoto" type="file" name="photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+            {{if .Edit.PhotoPath}}
+            <div class="mt-2"><img src="{{base}}/{{.Edit.PhotoPath}}" alt="Foto {{.Edit.Name}}" style="max-height:120px" class="rounded"></div>
+            <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_photo" value="1" id="rmPhoto"><label for="rmPhoto" class="form-check-label">Hapus foto</label></div>
+            {{end}}
+          </div>
+
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="aa" {{if .Edit.IsActive}}checked{{end}}>
+            <label for="aa" class="form-check-label">Aktif (tampil di halaman publik)</label>
+          </div>
+
+          <button class="btn btn-dark w-100 mt-3" type="submit">Simpan area</button>
+          {{if .IsEdit}}<a href="{{base}}/admin/special-areas?type={{.TypeKey}}" class="btn btn-outline-secondary w-100 mt-2">Batal</a>{{end}}
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main></div></div>
+{{template "foot_map" .}}
+<script src="{{asset "js/polygon-draw.js"}}"></script>
+<script>
+(function () {
+  var form = document.getElementById('areaForm');
+  var colorEl = document.getElementById('areaColor');
+  var editId = parseInt(form.querySelector('input[name=id]').value || '0', 10) || 0;
+  var TYPE = {{jsVal .TypeKey}};
+
+  KCDPolygonDraw.create({
+    mapId: 'areaDrawMap',
+    center: [-0.45, 117.0],
+    zoom: 11,
+    colorEl: colorEl,
+    color: function () { return colorEl.value || {{jsVal .AreaType.Color}}; },
+    geoField: '#geojsonField',
+    geoVisible: '#geojsonVisible',
+    hint: '#drawHint',
+    error: '#areaGeoError',
+    form: form,
+    allowHoles: true,
+    buttons: {
+      close: '#btnClosePoly',
+      hole: '#btnHole',
+      undo: '#btnUndo',
+      clear: '#btnClear',
+      sat: '#btnSat'
+    },
+    props: function () {
+      var n = form.querySelector('input[name=name]');
+      return { name: n ? n.value : '' };
+    },
+    context: {
+      url: '{{base}}/api/map?event_window=1y&show_completed=1',
+      key: 'special_areas',
+      excludeId: editId,
+      color: '#adb5bd',
+      filter: function (z) { return z.type === TYPE; }
+    }
+  });
+})();
+</script>
+</body></html>
+{{end}}

@@ -1,0 +1,69 @@
+{{define "page_admin_stats.html"}}
+<!DOCTYPE html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body class="admin-modern">
+{{template "nav_public" .}}
+<div class="admin-shell">
+{{template "admin_sidebar" .}}
+<main id="konten" class="admin-content" tabindex="-1">
+  <h1 class="h3 mb-3">Statistik Laporan</h1>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Volume 14 hari terakhir</h2>
+        <div class="kcd-chart-bars" role="img" aria-label="Grafik batang jumlah laporan 14 hari terakhir">
+          {{$max := 1}}{{range .DailyVolume}}{{if gt .Count $max}}{{$max = .Count}}{{end}}{{end}}
+          {{range .DailyVolume}}
+          <div class="kcd-chart-col" title="{{.Day}}: {{.Count}} laporan">
+            <div class="kcd-chart-bar" style="height: {{if gt .Count 0}}{{div (mult .Count 100) $max}}{{else}}2{{end}}%"></div>
+            <span class="kcd-chart-day">{{slice .Day 8 10}}</span>
+          </div>
+          {{end}}
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Menurut status</h2>
+        {{$total := 0}}{{range .StatusTotals}}{{$total = add $total .Count}}{{end}}
+        {{range .StatusTotals}}
+        <div class="kcd-stat-row">
+          <span class="kcd-stat-label">{{statusLabel .Key}}</span>
+          <div class="kcd-stat-track"><div class="kcd-stat-fill" style="width: {{if gt $total 0}}{{div (mult .Count 100) $total}}{{else}}0{{end}}%"></div></div>
+          <strong class="kcd-stat-n">{{.Count}}</strong>
+        </div>
+        {{end}}
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Menurut kategori</h2>
+        {{$ctotal := 0}}{{range .CategoryTotals}}{{$ctotal = add $ctotal .Count}}{{end}}
+        {{range .CategoryTotals}}
+        <div class="kcd-stat-row">
+          <span class="kcd-stat-label">{{.Key}}</span>
+          <div class="kcd-stat-track"><div class="kcd-stat-fill" style="width: {{if gt $ctotal 0}}{{div (mult .Count 100) $ctotal}}{{else}}0{{end}}%"></div></div>
+          <strong class="kcd-stat-n">{{.Count}}</strong>
+        </div>
+        {{end}}
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Sumber laporan</h2>
+        {{$stotal := 0}}{{range .SourceTotals}}{{$stotal = add $stotal .Count}}{{end}}
+        {{range .SourceTotals}}
+        <div class="kcd-stat-row">
+          <span class="kcd-stat-label">{{if eq .Key "telegram"}}Bot Telegram{{else}}Formulir web{{end}}</span>
+          <div class="kcd-stat-track"><div class="kcd-stat-fill" style="width: {{if gt $stotal 0}}{{div (mult .Count 100) $stotal}}{{else}}0{{end}}%"></div></div>
+          <strong class="kcd-stat-n">{{.Count}}</strong>
+        </div>
+        {{end}}
+      </div></div>
+    </div>
+  </div>
+</main></div></div>
+{{template "foot_common" .}}
+</body></html>
+{{end}}
