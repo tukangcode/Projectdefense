@@ -78,12 +78,10 @@ func SeedIfEmpty(ctx context.Context, db *sql.DB, adminUser, adminPass string) e
 	contacts := []struct {
 		name, phone, category, region string
 	}{
-		{"Polres Kutai Kartanegara", "0541-661110", "Polisi", "Semua Wilayah"},
-		{"Damkar Tenggarong", "0541-661113", "Pemadam Kebakaran", "Tenggarong"},
-		{"RSUD Aji Muhammad Parikesit", "0541-661234", "Rumah Sakit", "Tenggarong"},
-		{"BPBD Kutai Kartanegara", "0541-661115", "BPBD", "Semua Wilayah"},
+		{"Polri 110", "110", "Polisi", "Semua Wilayah"},
+		{"Damkarmatan Kukar", "0541-661009", "Pemadam Kebakaran", "Semua Wilayah"},
+		{"RSUD Aji Muhammad Parikesit (telepon umum)", "0541-661015", "Rumah Sakit", "Tenggarong Seberang"},
 		{"PLN Tenggarong", "123", "Listrik", "Tenggarong"},
-		{"PDAM Tenggarong", "0541-661118", "Air", "Tenggarong"},
 	}
 	for i, c := range contacts {
 		_, err = tx.ExecContext(ctx, `

@@ -13,12 +13,16 @@ const facilitySelectCols = `
 	id, name, type, region, latitude, longitude, COALESCE(phone,''), COALESCE(address,''),
 	COALESCE(description,''), COALESCE(icon,'geo-alt'), COALESCE(photo_path,''), is_active, sort_order`
 
-func (s *Store) MapFacilities(ctx context.Context, facilityType string) ([]models.Facility, error) {
+func (s *Store) MapFacilities(ctx context.Context, facilityType, region string) ([]models.Facility, error) {
 	q := `SELECT ` + facilitySelectCols + ` FROM facilities WHERE is_active = 1`
 	args := []any{}
 	if facilityType != "" && models.ValidFacilityType(facilityType) {
 		q += ` AND type = ?`
 		args = append(args, facilityType)
+	}
+	if region != "" {
+		q += ` AND region = ?`
+		args = append(args, region)
 	}
 	q += ` ORDER BY sort_order, name`
 	rows, err := s.DB.QueryContext(ctx, q, args...)

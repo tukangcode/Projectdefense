@@ -38,7 +38,7 @@
   }
   function loadPreview() {
     if (status) status.textContent = 'Memuat peta…';
-    fetch((window.KCD_BASE||'')+'/api/map?event_window=1y', { headers: { Accept: 'application/json' } })
+    fetch((window.KCD_BASE||'')+'/api/map?event_window=24h', { headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();

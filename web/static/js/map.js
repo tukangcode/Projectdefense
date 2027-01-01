@@ -455,7 +455,7 @@
       var popup = '<div style="min-width:220px">' +
         '<h6 class="fw-bold mb-1">' + escapeHtml(r.title) + '</h6>' +
         '<span class="badge kcd-category-badge mb-2" style="--kcd-category-color:' + color + '"><span class="kcd-color-dot" aria-hidden="true"></span>' + escapeHtml(r.category_name) + '</span> ' +
-        '<span class="badge bg-secondary">' + escapeHtml(r.region) + '</span> ' +
+        '<span class="badge bg-secondary">' + escapeHtml(r.region || "Belum dipetakan") + '</span> ' +
         '<span class="badge ' + (statusClasses[r.status] || statusClasses.belum_diverifikasi) + '">' + escapeHtml(statusLabel) + '</span>' +
         '<p class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> ' + escapeHtml(r.location_name || 'Tidak diketahui') + '</p>' +
         '<p class="small text-muted mb-1"><i class="bi bi-clock"></i> ' + formatDate(r.incident_time) + '</p>' +

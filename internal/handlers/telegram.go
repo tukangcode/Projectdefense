@@ -630,9 +630,6 @@ func (a *App) telegramCommit(r *http.Request, d *store.TelegramDraft, msg *teleg
 
 	now := time.Now().Format("2006-01-02 15:04:05")
 	region := a.Store.ResolveRegionName(ctx, *d.Latitude, *d.Longitude)
-	if region == "" {
-		region = "Tenggarong"
-	}
 	chatID := d.ChatID
 	rep := &models.Report{
 		Title:           d.Title,

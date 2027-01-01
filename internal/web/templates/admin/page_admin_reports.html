@@ -20,15 +20,15 @@
       <thead><tr><th>Judul</th><th>Kategori</th><th>Wilayah</th><th>Status</th><th>Waktu</th><th><span class="visually-hidden">Tindakan</span></th></tr></thead>
       <tbody>{{range .Reports}}<tr class="{{if eq .Status "belum_diverifikasi"}}admin-pending-row{{end}}">
         <td class="admin-title-cell">{{.Title}}{{if eq .Status "belum_diverifikasi"}}<div class="admin-reporter"><i class="bi bi-person" aria-hidden="true"></i> {{if .ReporterName}}{{.ReporterName}}{{else}}Tanpa nama{{end}}{{if .ReporterContact}} · {{.ReporterContact}}{{end}}{{if .Source}} · {{.Source}}{{end}}</div>{{end}}</td>
-        <td><span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span></td><td>{{.Region}}</td><td><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span></td><td class="small">{{formatDT .IncidentTime}}</td>
+        <td><span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span></td><td>{{if .Region}}{{.Region}}{{else}}Belum dipetakan{{end}}</td><td><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span></td><td class="small">{{formatDT .IncidentTime}}</td>
         <td><div class="admin-row-actions">
           {{if eq .Status "belum_diverifikasi"}}
           <a class="btn btn-sm admin-secondary" href="{{base}}/admin/reports/{{.ID}}/edit" aria-label="Periksa {{.Title}}">Periksa</a>
-          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/approve"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-success" aria-label="Setujui {{.Title}}">Setujui</button></form>
-          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/reject" data-confirm="Tolak dan hapus laporan {{.Title}} beserta fotonya? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-outline-danger" aria-label="Tolak dan hapus {{.Title}}">Tolak</button></form>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/approve"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="revision" value="{{.Revision}}"><button class="btn btn-sm btn-success" aria-label="Setujui {{.Title}}">Setujui</button></form>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/reject" data-confirm="Tolak dan hapus laporan {{.Title}} beserta fotonya? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="revision" value="{{.Revision}}"><button class="btn btn-sm btn-outline-danger" aria-label="Tolak dan hapus {{.Title}}">Tolak</button></form>
           {{else}}
           <a class="btn btn-sm admin-secondary" href="{{base}}/admin/reports/{{.ID}}/edit" aria-label="Edit {{.Title}}">Edit</a>
-          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/delete" data-confirm="Hapus laporan {{.Title}}? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus {{.Title}}">Hapus</button></form>
+          <form method="POST" action="{{base}}/admin/reports/{{.ID}}/delete" data-confirm="Hapus laporan {{.Title}}? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="revision" value="{{.Revision}}"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus {{.Title}}">Hapus</button></form>
           {{end}}
         </div></td>
       </tr>{{else}}<tr><td colspan="6" class="admin-empty">Tidak ada laporan yang cocok dengan filter.</td></tr>{{end}}</tbody>

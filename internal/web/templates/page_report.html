@@ -15,13 +15,13 @@
             <div class="d-flex flex-wrap gap-2 my-3">
               <span class="badge kcd-category-badge" style="--kcd-category-color:{{.Report.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.Report.CategoryName}}</span>
               <span class="badge {{statusBadge .Report.Status}}">{{statusLabel .Report.Status}}</span>
-              <span class="badge bg-light text-dark border">{{.Report.Region}}</span>
+              <span class="badge bg-light text-dark border">{{if .Report.Region}}{{.Report.Region}}{{else}}Belum dipetakan{{end}}</span>
             </div>
           </header>
           <dl class="detail-meta">
             <div><dt><i class="bi bi-clock" aria-hidden="true"></i> Waktu kejadian</dt><dd>{{formatDT .Report.IncidentTime}}</dd></div>
             <div><dt><i class="bi bi-calendar" aria-hidden="true"></i> Dilaporkan</dt><dd>{{formatDT .Report.CreatedAt}}</dd></div>
-            <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Lokasi</dt><dd>{{if .Report.LocationName}}{{.Report.LocationName}}{{else}}{{.Report.Region}}{{end}}</dd></div>
+            <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Lokasi</dt><dd>{{if .Report.LocationName}}{{.Report.LocationName}}{{else}}{{if .Report.Region}}{{.Report.Region}}{{else}}Belum dipetakan{{end}}{{end}}</dd></div>
             {{if .Report.Source}}<div><dt><i class="bi bi-link-45deg" aria-hidden="true"></i> Sumber</dt><dd>{{.Report.Source}}</dd></div>{{end}}
             {{if .Report.RadiusMiles}}<div><dt><i class="bi bi-broadcast" aria-hidden="true"></i> Radius pencarian</dt><dd>{{radiusLabel .Report.RadiusMiles}} dari lokasi terakhir</dd></div>{{end}}
           </dl>

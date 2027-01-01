@@ -10,6 +10,7 @@
   {{if and .IsEdit (eq .Report.Status "belum_diverifikasi")}}<section class="admin-inspection" aria-labelledby="inspection-title"><h2 id="inspection-title">Data pelapor</h2><dl><div><dt>Nama</dt><dd>{{if .Report.ReporterName}}{{.Report.ReporterName}}{{else}}Tidak dicantumkan{{end}}</dd></div><div><dt>Kontak</dt><dd>{{if .Report.ReporterContact}}{{.Report.ReporterContact}}{{else}}Tidak dicantumkan{{end}}</dd></div><div><dt>Sumber</dt><dd>{{if .Report.Source}}{{.Report.Source}}{{else}}Formulir warga{{end}}</dd></div></dl></section>{{end}}
   <form method="POST" enctype="multipart/form-data" action="{{base}}{{if .IsEdit}}/admin/reports/{{.Report.ID}}{{else}}/admin/reports/new{{end}}">
     <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+    {{if .IsEdit}}<input type="hidden" name="revision" value="{{.Report.Revision}}">{{end}}
     <div class="row g-3">
       <div class="col-lg-7">
         <div class="card border-0 shadow-sm"><div class="card-body">

@@ -11,7 +11,7 @@ import (
 )
 
 const reportSelectCols = `
-	r.id, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
+	r.id, r.revision, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
 	COALESCE(r.location_name,''), r.latitude, r.longitude, r.region, r.incident_time,
 	COALESCE(r.source,''), COALESCE(r.photo_path,''), COALESCE(r.reference_links,'[]'),
 	COALESCE(r.image_links,'[]'), r.status, COALESCE(r.expires_at,''), r.radius_miles, r.zone_id,
@@ -91,7 +91,7 @@ func scanReportRow(sc scannable) (*models.Report, error) {
 	var lat, lng sql.NullFloat64
 	var createdBy, zoneID, tgChat, tgMsg sql.NullInt64
 	var radius sql.NullFloat64
-	if err := sc.Scan(&r.ID, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
+	if err := sc.Scan(&r.ID, &r.Revision, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
 		&r.Description, &r.LocationName, &lat, &lng, &r.Region, &r.IncidentTime,
 		&r.Source, &r.PhotoPath, &r.ReferenceLinks, &r.ImageLinks, &r.Status, &r.ExpiresAt, &radius, &zoneID,
 		&createdBy, &r.CreatedAt, &r.UpdatedAt,
@@ -204,7 +204,7 @@ func (s *Store) GetPublicReport(ctx context.Context, id int64) (*models.Report, 
 
 func (s *Store) getReport(ctx context.Context, id int64, public bool) (*models.Report, error) {
 	q := `
-		SELECT r.id, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
+		SELECT r.id, r.revision, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
 		       COALESCE(r.location_name,''), r.latitude, r.longitude, r.region, r.incident_time,
 		       COALESCE(r.source,''), COALESCE(r.photo_path,''), COALESCE(r.reference_links,'[]'),
 		       COALESCE(r.image_links,'[]'), r.status, COALESCE(r.expires_at,''), r.radius_miles, r.zone_id,
@@ -225,7 +225,7 @@ func (s *Store) getReport(ctx context.Context, id int64, public bool) (*models.R
 	var lat, lng, radius sql.NullFloat64
 	var createdBy, zoneID, tgChat, tgMsg sql.NullInt64
 	var reporterName, reporterContact, moderationNote string
-	err := row.Scan(&r.ID, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
+	err := row.Scan(&r.ID, &r.Revision, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
 		&r.Description, &r.LocationName, &lat, &lng, &r.Region, &r.IncidentTime,
 		&r.Source, &r.PhotoPath, &r.ReferenceLinks, &r.ImageLinks, &r.Status, &r.ExpiresAt, &radius, &zoneID,
 		&createdBy, &r.Creator, &r.ZoneName, &r.CreatedAt, &r.UpdatedAt,
@@ -315,25 +315,66 @@ func (s *Store) CreateReport(ctx context.Context, r *models.Report) (int64, erro
 }
 
 func (s *Store) UpdateReport(ctx context.Context, r *models.Report) error {
-	_, err := s.DB.ExecContext(ctx, `
-		UPDATE reports SET title=?, category_id=?, description=?, location_name=?, latitude=?, longitude=?,
+	res, err := s.DB.ExecContext(ctx, `
+		UPDATE reports SET revision=revision+1, title=?, category_id=?, description=?, location_name=?, latitude=?, longitude=?,
 			region=?, incident_time=?, source=?, photo_path=?, reference_links=?, image_links=?,
 			status=?, expires_at=?, radius_miles=?, zone_id=?, updated_at=datetime('now'),
 			reporter_name=?, reporter_contact=?, moderation_note=?
-		WHERE id=?`,
+		WHERE id=? AND revision=?`,
 		r.Title, r.CategoryID, r.Description, r.LocationName, r.Latitude, r.Longitude,
 		r.Region, r.IncidentTime, r.Source, nullEmpty(r.PhotoPath), nullEmpty(r.ReferenceLinks),
 		nullEmpty(r.ImageLinks), r.Status, nullEmpty(r.ExpiresAt), nullFloatPtr(r.RadiusMiles), nullIntPtr(r.ZoneID),
-		nullEmpty(r.ReporterName), nullEmpty(r.ReporterContact), nullEmpty(r.ModerationNote), r.ID)
+		nullEmpty(r.ReporterName), nullEmpty(r.ReporterContact), nullEmpty(r.ModerationNote), r.ID, r.Revision)
+	return reportWriteResult(res, err)
+}
+
+// reportWriteResult returns a conflict for an outdated form, even if two
+// updates arrive within the same second.
+func reportWriteResult(res sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+// ApproveReport preserves a manual expiry. An old incident may already have
+// ended by the time moderation finishes. Archive it without a live alert.
+func (s *Store) ApproveReport(ctx context.Context, r *models.Report, note string) error {
+	expiry := r.ExpiresAt
+	if expiry == "" {
+		cat, err := s.GetCategory(ctx, r.CategoryID)
+		if err != nil {
+			return err
+		}
+		if cat == nil {
+			return sql.ErrNoRows
+		}
+		expiry = ComputeExpiresAt(r.IncidentTime, cat.DefaultTTLHours)
+	}
+	var status string
+	err := s.DB.QueryRowContext(ctx, `
+		UPDATE reports SET status=CASE WHEN datetime(?) <= datetime('now','localtime')
+			THEN 'selesai' ELSE 'diverifikasi' END,
+			expires_at=?, moderation_note=?, updated_at=datetime('now'), revision=revision+1
+		WHERE id=? AND revision=? AND status='belum_diverifikasi'
+		RETURNING status`, nullEmpty(expiry), nullEmpty(expiry), nullEmpty(note), r.ID, r.Revision).Scan(&status)
+	if err == nil {
+		r.Status, r.ExpiresAt = status, expiry
+		r.Revision++
+	}
 	return err
 }
 
-// SetReportStatus flips a report's status and records an optional moderation note.
-func (s *Store) SetReportStatus(ctx context.Context, id int64, status, note string) error {
-	_, err := s.DB.ExecContext(ctx, `
-		UPDATE reports SET status=?, moderation_note=?, updated_at=datetime('now')
-		WHERE id=?`, status, nullEmpty(note), id)
-	return err
+func (s *Store) RejectReport(ctx context.Context, id, revision int64) error {
+	return reportWriteResult(s.DB.ExecContext(ctx, `
+		DELETE FROM reports WHERE id=? AND revision=? AND status='belum_diverifikasi'`, id, revision))
 }
 
 // PendingReportCount returns how many citizen reports await moderation.
@@ -344,16 +385,15 @@ func (s *Store) PendingReportCount(ctx context.Context) (int, error) {
 	return n, err
 }
 
-func (s *Store) DeleteReport(ctx context.Context, id int64) error {
-	_, err := s.DB.ExecContext(ctx, `DELETE FROM reports WHERE id = ?`, id)
-	return err
+func (s *Store) DeleteReport(ctx context.Context, id, revision int64) error {
+	return reportWriteResult(s.DB.ExecContext(ctx, `DELETE FROM reports WHERE id=? AND revision=?`, id, revision))
 }
 
 // ExpireDueReports marks active reports past expires_at as selesai. Returns count.
 func (s *Store) ExpireDueReports(ctx context.Context) (int64, error) {
 	res, err := s.DB.ExecContext(ctx, `
-		UPDATE reports SET status='selesai', updated_at=datetime('now')
-		WHERE status != 'selesai'
+		UPDATE reports SET status='selesai', revision=revision+1, updated_at=datetime('now')
+		WHERE status IN ('diverifikasi','berlangsung')
 		  AND expires_at IS NOT NULL
 		  AND expires_at != ''
 		  AND datetime(expires_at) <= datetime('now', 'localtime')`)

@@ -220,8 +220,8 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 	var old *models.Report
 	if isEdit {
 		old, _ = a.Store.GetReport(r.Context(), id)
-		if old == nil {
-			a.Auth.SetFlash(r, "error", "Laporan tidak ditemukan.")
+		if old == nil || old.Revision != atoi64(r.FormValue("revision")) {
+			a.Auth.SetFlash(r, "error", "Laporan berubah atau sudah dihapus. Muat ulang halaman.")
 			http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 			return
 		}
@@ -265,20 +265,19 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if path != "" {
-			if photoPath != "" {
-				upload.DeleteIfExists(a.Cfg.UploadDir, photoPath)
-			}
 			photoPath = path
 		}
 	}
 	if r.FormValue("remove_photo") == "1" && photoPath != "" {
-		upload.DeleteIfExists(a.Cfg.UploadDir, photoPath)
+		if old == nil || photoPath != old.PhotoPath {
+			upload.DeleteIfExists(a.Cfg.UploadDir, photoPath)
+		}
 		photoPath = ""
 	}
 
 	// TTL / expires
 	expiresAt := expiresManual
-	if expiresAt == "" && status != "selesai" {
+	if expiresAt == "" && (status == "diverifikasi" || status == "berlangsung") {
 		if cat, _ := a.Store.GetCategory(r.Context(), catID); cat != nil {
 			expiresAt = store.ComputeExpiresAt(itime, cat.DefaultTTLHours)
 		}
@@ -303,6 +302,7 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 	}
 	// Citizen metadata is not editable from the admin form — keep what's stored.
 	if old != nil {
+		rep.Revision = old.Revision
 		rep.ReporterName = old.ReporterName
 		rep.ReporterContact = old.ReporterContact
 		rep.ModerationNote = old.ModerationNote
@@ -312,15 +312,24 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 	ua := r.UserAgent()
 	if isEdit {
 		if err := a.Store.UpdateReport(r.Context(), rep); err != nil {
-			a.Auth.SetFlash(r, "error", "Gagal update: "+err.Error())
+			if photoPath != "" && photoPath != old.PhotoPath {
+				upload.DeleteIfExists(a.Cfg.UploadDir, photoPath)
+			}
+			a.Auth.SetFlash(r, "error", "Gagal memperbarui laporan. Muat ulang dan periksa statusnya.")
 			http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 			return
+		}
+		if old.PhotoPath != "" && old.PhotoPath != photoPath {
+			upload.DeleteIfExists(a.Cfg.UploadDir, old.PhotoPath)
 		}
 		a.Store.LogAudit(r.Context(), &uid, "UPDATE", "reports", &id, "", title, ip, ua)
 		a.Auth.SetFlash(r, "success", "Laporan diperbarui.")
 	} else {
 		newID, err := a.Store.CreateReport(r.Context(), rep)
 		if err != nil {
+			if photoPath != "" {
+				upload.DeleteIfExists(a.Cfg.UploadDir, photoPath)
+			}
 			a.Auth.SetFlash(r, "error", "Gagal simpan: "+err.Error())
 			http.Redirect(w, r, "/admin/reports/new", http.StatusSeeOther)
 			return
@@ -340,15 +349,19 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 func (a *App) AdminReportDelete(w http.ResponseWriter, r *http.Request) {
 	id := atoi64(chi.URLParam(r, "id"))
 	old, _ := a.Store.GetReport(r.Context(), id)
-	if old == nil {
+	if old == nil || old.Revision != atoi64(r.FormValue("revision")) {
 		a.Auth.SetFlash(r, "error", "Tidak ditemukan.")
+		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
+		return
+	}
+	if a.Store.DeleteReport(r.Context(), id, old.Revision) != nil {
+		a.Auth.SetFlash(r, "error", "Gagal menghapus laporan. Muat ulang halaman.")
 		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 		return
 	}
 	if old.PhotoPath != "" {
 		upload.DeleteIfExists(a.Cfg.UploadDir, old.PhotoPath)
 	}
-	_ = a.Store.DeleteReport(r.Context(), id)
 	uid := a.Auth.UserID(r)
 	a.Store.LogAudit(r.Context(), &uid, "DELETE", "reports", &id, old.Title, "", a.clientIP(r), r.UserAgent())
 	a.notifyMap("report_delete")

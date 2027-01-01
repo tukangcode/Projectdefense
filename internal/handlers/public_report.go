@@ -200,17 +200,21 @@ func (a *App) AdminReportApprove(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = r.ParseForm()
 	note := strings.TrimSpace(r.FormValue("moderation_note"))
-	if err := a.Store.SetReportStatus(r.Context(), id, "diverifikasi", note); err != nil {
-		a.Auth.SetFlash(r, "error", "Gagal menyetujui: "+err.Error())
+	previous := rep.Status
+	if rep.Revision != atoi64(r.FormValue("revision")) || a.Store.ApproveReport(r.Context(), rep, note) != nil {
+		a.Auth.SetFlash(r, "error", "Gagal menyetujui. Muat ulang dan periksa status laporan.")
 		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 		return
 	}
 	uid := a.Auth.UserID(r)
-	a.Store.LogAudit(r.Context(), &uid, "APPROVE", "reports", &id, rep.Status, "diverifikasi", a.clientIP(r), r.UserAgent())
+	a.Store.LogAudit(r.Context(), &uid, "APPROVE", "reports", &id, previous, rep.Status, a.clientIP(r), r.UserAgent())
 	a.notifyMap("report_approve")
-	rep.Status = "diverifikasi"
-	a.BroadcastReport(rep)
-	a.Auth.SetFlash(r, "success", "Laporan disetujui dan tampil di peta.")
+	if rep.Status == "selesai" {
+		a.Auth.SetFlash(r, "success", "Laporan disetujui dan diarsipkan karena masa berlaku telah habis.")
+	} else {
+		a.BroadcastReport(rep)
+		a.Auth.SetFlash(r, "success", "Laporan disetujui.")
+	}
 	http.Redirect(w, r, "/admin/reports?status=belum_diverifikasi", http.StatusSeeOther)
 }
 
@@ -223,15 +227,16 @@ func (a *App) AdminReportReject(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 		return
 	}
+	if rep.Revision != atoi64(r.FormValue("revision")) || a.Store.RejectReport(r.Context(), id, rep.Revision) != nil {
+		a.Auth.SetFlash(r, "error", "Gagal menolak. Muat ulang dan periksa status laporan.")
+		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
+		return
+	}
 	if rep.PhotoPath != "" {
 		upload.DeleteIfExists(a.Cfg.UploadDir, rep.PhotoPath)
 	}
-	_ = a.Store.DeleteReport(r.Context(), id)
 	uid := a.Auth.UserID(r)
 	a.Store.LogAudit(r.Context(), &uid, "REJECT", "reports", &id, rep.Title, "", a.clientIP(r), r.UserAgent())
-	if rep.Status != "belum_diverifikasi" {
-		a.notifyMap("report_reject")
-	}
 	a.Auth.SetFlash(r, "success", "Laporan ditolak dan dihapus.")
 	http.Redirect(w, r, "/admin/reports?status=belum_diverifikasi", http.StatusSeeOther)
 }

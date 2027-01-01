@@ -39,7 +39,7 @@ go build -o komodos.exe ./cmd/server
 | Sprint B: CSRF, IP login rate limit, upload re-encode, categories CRUD | Done 2026-11-12 |
 | Sprint C.15: public `/lapor` form + admin moderation gate | Done 2026-11-12 |
 | Sprint C.19: marker clustering + live map polish | Done 2026-11-12 |
-| Sprint C.16: Telegram bot ingest (moderation-only, hardened) | Done 2026-11-12 |
+| Sprint C.16: Telegram bot ingest (allowlisted direct publishing) | Done 2026-11-12 |
 | Sprint C.17: FB/IG integration **strategy** (`SOCIAL-STRATEGY.md`) | Done 2026-11-12 (impl. later) |
 | Sprint C.20: citizen accounts — `/lapor` login-gated, self-registration | Done 2026-11-12 |
 | Sprint C.21: registration closed + dashboard roles (mod/intel/responder/media) | Done 2026-11-12 |
@@ -120,8 +120,9 @@ data are never touched. Details: **`tests/README.md`**.
 - `/lapor` is protected by CSRF, a honeypot field, and a per-IP limit of 5 stored submissions
   per hour (in-memory, resets on restart)
 - **Telegram ingest** (`/admin/telegram`, `POST /telegram/webhook`):
-  - The bot **cannot publish**. Every message becomes `belum_diverifikasi` and waits in the same
-    moderation queue. A stolen bot token buys an attacker pending rows, not visible content.
+  - **Trusted direct publishing.** Confirmed reports from enabled, allowlisted chats
+    immediately become `diverifikasi`, update the map and optionally trigger a channel broadcast.
+    Grant access only to chats trusted to publish. Web submissions still require moderation.
   - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are **environment-only** — never stored in
     the DB, never rendered (masked as `••••••••abcd`), never written to audit logs.
   - `config.Load` refuses to start if a token is set without a 16+ char secret; the webhook 403s

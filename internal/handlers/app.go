@@ -152,8 +152,8 @@ func (a *App) parseFilters(r *http.Request) models.MapFilters {
 		ShowCompleted: q.Get("show_completed") == "1" || q.Get("show_completed") == "on",
 	}
 	if f.EventWindow == "" {
-		// Default 1y so imported historical dump data is visible on map MVP.
-		f.EventWindow = "1y"
+		// Keep the operational map recent. Historical windows remain selectable.
+		f.EventWindow = "24h"
 	}
 	if f.IncidentDate != "" {
 		if len(f.IncidentDate) != 10 {
@@ -250,7 +250,7 @@ func (a *App) MapAPI(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	facilities, err := a.Store.MapFacilities(r.Context(), f.FacilityType)
+	facilities, err := a.Store.MapFacilities(r.Context(), f.FacilityType, f.Region)
 	if err != nil {
 		http.Error(w, err.Error(), 500)
 		return

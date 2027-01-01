@@ -204,13 +204,13 @@ for url in refs + images:
 _, _, list_body = get(op, "/admin/reports")
 token = csrf(list_body)
 st, h, _ = post(op, f"/admin/reports/{report_id}", {
-    "csrf_token": token, "title": "UI media fixture edited", "category_id": "1",
+    "csrf_token": token, "revision": "1", "title": "UI media fixture edited", "category_id": "1",
     "description": "only title intended to change", "location_name": "Tenggarong",
     "region": "Tenggarong", "latitude": "-0.4", "longitude": "117.0",
     "incident_time": "2026-11-12T09:00", "source": "TEST", "status": "diverifikasi",
     # Deliberately no media fields: older/custom clients must not erase metadata.
 })
-check("unrelated edit accepted", st == 303, f"got {st}")
+check("unrelated edit accepted", st == 303 and db.execute("SELECT revision FROM reports WHERE id=?", (report_id,)).fetchone()[0] == 2, f"got {st}")
 row = db.execute("SELECT reference_links, image_links FROM reports WHERE id=?", (report_id,)).fetchone()
 check("reference links preserved", row is not None and json.loads(row[0]) == refs, str(row))
 check("image links preserved", row is not None and json.loads(row[1]) == images, str(row))

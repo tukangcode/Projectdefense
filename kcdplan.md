@@ -29,7 +29,7 @@ LiveuMap-style emergency map for **Kutai Kartanegara** (Indonesian UI).
 | Interim PHP | Patched; keep until Go cutover |
 | **Realtime** | **SSE (Server-Sent Events)** — push when data changes. **60s blind poll is unacceptable** as the product model. Short JSON poll only as temporary fallback while SSE lands. |
 | Map tiles (now) | **OSM streets + Esri WorldImagery satellite** (no API key). Mapbox/Google BYOK = later optional. |
-| Report authorship | **Superseded by C.15 + C.20.** Was admin-only. Now: citizens submit via `/lapor`, **login required**; every submission lands as `belum_diverifikasi` and needs admin approval. Telegram ingest follows the same gate. |
+| Report authorship | **Superseded by C.15 + C.20.** Was admin-only. Now: citizens submit via `/lapor`, **login required**; every submission lands as `belum_diverifikasi` and needs admin approval. Confirmed Telegram reports from allowlisted chats publish directly. |
 | Self-expire | **TTL per category** (e.g. mati air/lampu) → auto `selesai`. Override per report later if needed. |
 | Zones | **Ops overlays** — GeoJSON polygons (inti / wabah / safe / custom). Click-draw + holes + overlap; **smallest area wins** for auto-assign. Separate from wilayah. |
 | **Wilayah (regions)** | **Admin boundaries** (Tenggarong, Loa Kulu, …) upgrade from string list → **GeoJSON polygons**, same click-draw UX as zones. Report/facility get `region` via point-in-polygon (manual override still OK). Map “lihat daerah” = fitBounds to wilayah polygon. **Separate layer from Zona.** |
@@ -37,7 +37,7 @@ LiveuMap-style emergency map for **Kutai Kartanegara** (Indonesian UI).
 | **Special area labels** | Locked 2026-11-12: **Geng** (`gang`) · **Risiko** (`risk`) · **Ekonomi** (`eco`). DB key stays `eco`, public URL `/eco` (+ `/ekonomi` → 301 → `/eco`). “Eko” was a mislabel for *ekonomi*. |
 | **Dedicated maps** | Admin-managed **filter presets** over existing reports/facilities (`dedicated_maps`, migration 011). Public `/peta` + `/peta/{slug}`; admin `/admin/dedicated-maps`. No duplicated data, no separate feed. Curated polygons/locations deferred. |
 | Design | Taste-adapted UI/UX pass is **complete** through Part 9 (see `plan.md`); `DESIGN-ARGON.md` remains the earlier direction brief. Visual only except verified front-end bug fixes; no build step. |
-| Default map window | `1y` so historical/sim data shows (revisit after live ops) |
+| Default map window | `24h` for the public map, longer windows selectable |
 | Bootstrap admin | `admin` / `Admin123!` (change on real deploy) |
 | Next sprint shape | **Sprint A.5 geography** then Sprint B hardening (see §7) |
 
@@ -90,7 +90,7 @@ LiveuMap-style emergency map for **Kutai Kartanegara** (Indonesian UI).
 | Special areas Geng/Risiko/Ekonomi | **DONE 2026-11-12** — public `/gang` `/risk` `/eco` + detail, admin CRUD + drawer, map layers |
 | Public citizen report form + moderation | **DONE 2026-11-12** — `/lapor`, pending hidden from public until approved, admin queue + badge |
 | Marker clustering + live map polish | **DONE 2026-11-12** — status-coloured clusters, toast, pulse, debounced/aborted refetch |
-| Telegram ingest | **DONE 2026-11-12** — webhook-only, moderation gate |
+| Telegram ingest | **DONE 2026-11-12** — webhook-only, trusted direct publishing |
 | Mapbox/GMaps BYOK | **open** — needs an API key from the user |
 | TinyFish / news / FB / IG | **strategy only** — `SOCIAL-STRATEGY.md`, awaits §11 answers |
 
@@ -402,7 +402,7 @@ run with **Gemini 4 Argon** — see `DESIGN-ARGON.md`.
 | # | Item | Status |
 |---|------|--------|
 | 15 | Public moderated citizen report form | **DONE** — `GET/POST /lapor`, migration `005_citizen_reports.sql` |
-| 16 | Telegram bot ingest | **DONE** — webhook + moderation-only ingest, migration `006_telegram_ingest.sql` |
+| 16 | Telegram bot ingest | **DONE** — webhook + allowlisted direct publishing, migration `006_telegram_ingest.sql` |
 | 17 | TinyFish / news / FB / IG monitors | **STRATEGY DONE** — see `SOCIAL-STRATEGY.md`; implementation deferred |
 | 18 | Mapbox or Google Maps **BYOK** | open |
 | 19 | Marker clustering, SSE niceties | **DONE** — Leaflet.markercluster + live-update polish (see below) |
@@ -463,9 +463,7 @@ SSE create → counter 21→22, toast `+1 laporan baru`, pulsing marker, `lastUp
 
 #### C.16 Telegram bot ingest — DONE 2026-11-12
 
-Citizens message a Telegram bot instead of opening the web form. **The bot cannot publish.**
-Every report it creates is `belum_diverifikasi` and waits in the same moderation queue as
-`/lapor`. A leaked bot token can therefore create pending rows, not visible content.
+Enabled, allowlisted chats publish confirmed reports directly. Web submissions remain moderated.
 
 | Piece | Where |
 |---|---|
@@ -487,20 +485,19 @@ Every report it creates is `belum_diverifikasi` and waits in the same moderation
 | Replay guard | `telegram_updates.update_id` primary key — first `INSERT OR IGNORE` wins, retries are no-ops |
 | Chat allowlist | Deny-by-default; empty list = ingest off. There is no "accept everyone" mode |
 | Rate limit | 10 stored reports/hour/chat, 1h block; commands exempt so `/start` always answers |
-| Always pending | `status = belum_diverifikasi`, `created_by = NULL`, excluded from map/home/stats until approved |
+| Publication | `diverifikasi` after confirmation, map refresh, optional channel broadcast |
 | Media | Only `photo`/image `document`; size checked before download, `io.LimitReader` during, then `upload.SaveImageBytes` re-encodes (sniffs type, strips EXIF) |
 | Token hygiene | Token + secret are **env only** — never in the DB, never rendered, masked as `••••••••abcd` in the UI, never in audit rows or error strings |
-| Audit | `TELEGRAM_REJECTED`, `TELEGRAM_INGEST`, `TELEGRAM_SETTINGS`, `TELEGRAM_WEBHOOK_SET/DELETE` |
+| Audit | `TELEGRAM_REJECTED`, `TELEGRAM_PUBLISH`, `TELEGRAM_SETTINGS`, `TELEGRAM_WEBHOOK_SET/DELETE` |
 
-**Message format:** share a location pin first (remembered 24h per chat), then send one message —
-first line is the title, the rest is the description. `#kebakaran` / `#banjir` picks a category,
-otherwise the configured default. Photos may carry a caption. `/start`, `/help`, `/status`.
+**Message format:** Follow the bot prompts from `/lapor` through location, category,
+details, optional photo and confirmation. Unknown regions retain the pin without guessing a district.
 
 **Ops:** token and secret live in `.env`; enable/allowlist/default-category live in the DB and are
 editable at `/admin/telegram` (superadmin for mutations). `TELEGRAM_API_BASE` exists for a
 self-hosted Bot API server or the test stub.
 
-**Verified 2026-11-12** with a local Bot API stub (`%TEMP%\opencode\tg_stub.py`), 47 + 13 checks:
+**Historical tests before direct publication (2026-11-12)** with a local Bot API stub (`%TEMP%\opencode\tg_stub.py`), 47 + 13 checks:
 403 without/with wrong secret, 405 on GET, 415 on wrong content type, no report while disabled,
 allowlist rejection logged, pending-not-on-map, replay creates no duplicate, `/start` reply,
 location memory, photo downloaded + re-encoded + on disk, PDF document kept without a photo,
@@ -872,8 +869,7 @@ DONE: Sprint A · A.5.0 drawer · A.5.1 wilayah polygons · A.5.2 special areas
       debounced/aborted refetch, live indicator + reconnect backoff.
       Sprint C.16: Telegram bot ingest — webhook-only, secret header (constant-time),
       chat allowlist, update_id replay guard, per-chat quota, photo re-encode.
-      The bot CANNOT publish: everything lands as belum_diverifikasi and needs
-      admin approval. Token+secret are env-only; policy lives in /admin/telegram.
+      Confirmed allowlisted Telegram reports publish directly. Token+secret are env-only; policy lives in /admin/telegram.
       Sprint C.20: citizen accounts. /lapor requires a login; /daftar self-registers
       username+password; roles warga/admin/superadmin; RequireStaff (not "logged in")
       guards /admin; sessions re-read the DB every request. Migration 007 rebuilt
