@@ -10,6 +10,7 @@ import (
 
 	"civil-defense/internal/auth"
 	"civil-defense/internal/config"
+	"civil-defense/internal/feeds"
 	"civil-defense/internal/models"
 	"civil-defense/internal/realtime"
 	"civil-defense/internal/store"
@@ -23,6 +24,7 @@ type App struct {
 	Auth   *auth.Service
 	Tmpl   *web.Templates
 	Hub    *realtime.Hub
+	Poller *feeds.Poller
 	Submit *auth.LoginLimiter // per-IP throttle for public /lapor submissions
 	// Register throttles self-service signups per IP. Reuses LoginLimiter:
 	// Fail() counts an event, Allowed() checks the budget.
@@ -210,18 +212,24 @@ func (a *App) Home(w http.ResponseWriter, r *http.Request) {
 	stats, _ := a.Store.HomeStats(ctx)
 	recent, _ := a.Store.RecentReports(ctx, 6)
 	cats, _ := a.Store.CategoryStats(ctx)
-	weather, _ := a.Store.ListWeatherSnapshots(ctx)
-	quakes, _ := a.Store.ListActiveHazards(ctx, "earthquake", 20)
-	hotspots, _ := a.Store.ListActiveHazards(ctx, "hotspot", 200)
+	quakes, hotspots, weather, states := a.loadHazards(ctx)
 	d := a.base(r, "Beranda")
 	d["Page"] = "home"
 	d["Stats"] = stats
 	d["Recent"] = recent
 	d["CatStats"] = cats
+	d["ShowHazards"] = a.Poller != nil
+	labels := map[string]string{
+		"pending": "menunggu data", "disabled": "nonaktif",
+		"error": "gagal diperbarui", "stale": "data lama",
+	}
+	d["WeatherNotice"] = labels[states["weather"].Status]
+	d["QuakeNotice"] = labels[states["earthquakes"].Status]
+	d["HotspotNotice"] = labels[states["hotspots"].Status]
 	d["Weather"] = weather
 	d["QuakeCount"] = len(quakes)
 	d["HotspotCount"] = len(hotspots)
-	if len(quakes) > 0 {
+	if states["earthquakes"].Status == "ok" && len(quakes) > 0 {
 		d["LatestQuake"] = quakes[0]
 	}
 	a.putPassphrase(r, d)

@@ -107,6 +107,7 @@ func main() {
 			hub.Bump(reason)
 		}
 		poller.OnNewCritical = app.BroadcastHazard
+		app.Poller = poller
 		poller.Start(runCtx)
 	}
 

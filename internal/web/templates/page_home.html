@@ -66,10 +66,14 @@
     </div>
   </section>
 
-  {{if or .Weather .QuakeCount .HotspotCount}}
+  {{if or .ShowHazards .Weather .QuakeCount .HotspotCount}}
   <section class="modern-hazards-strip" aria-label="Pantauan cuaca, kualitas udara, dan bahaya otomatis">
     <div class="modern-wrap modern-hazards-grid">
+      {{if .WeatherNotice}}<div class="hazard-stat-card">Cuaca · {{.WeatherNotice}}</div>{{end}}
       {{range .Weather}}
+      {{if .Stale}}
+      <div class="hazard-stat-card">{{.StationName}} · Data cuaca kedaluwarsa<br><small>{{.ObservedAt}} WITA</small></div>
+      {{else}}
       <div class="hazard-stat-card{{if eq .AlertLevel "warning"}} is-warning{{else if eq .AlertLevel "advisory"}} is-advisory{{end}}">
         <div class="hazard-stat-head">
           <span class="modern-card-label"><i class="bi bi-cloud-sun" aria-hidden="true"></i> {{.StationName}}</span>
@@ -84,17 +88,19 @@
           <span><i class="bi bi-wind" aria-hidden="true"></i> {{printf "%.0f" .WindKmh}} km/j</span>
           {{if .PM25}}<span>PM2.5 {{printf "%.1f" (floatVal .PM25)}}</span>{{end}}
         </div>
+        {{if .ObservedAt}}<small>{{.ObservedAt}} WITA</small>{{end}}
         {{if .AlertText}}<p class="hazard-stat-alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{.AlertText}}</p>{{end}}
       </div>
       {{end}}
+      {{end}}
       <a href="{{base}}/map" class="hazard-stat-card hazard-stat-link">
         <div class="hazard-stat-head">
-          <span class="modern-card-label"><i class="bi bi-activity" aria-hidden="true"></i> Sensor Bahaya (72 Jam)</span>
+          <span class="modern-card-label"><i class="bi bi-activity" aria-hidden="true"></i> Pantauan bahaya</span>
           <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
         </div>
         <div class="hazard-stat-main">
-          <strong>{{.QuakeCount}} gempa · {{.HotspotCount}} hotspot</strong>
-          {{if .LatestQuake}}<span>Terbaru: {{.LatestQuake.Title}}</span>{{else}}<span>BMKG/USGS &amp; NASA FIRMS aktif di peta</span>{{end}}
+          <strong>{{if .QuakeNotice}}Gempa · {{.QuakeNotice}}{{else}}{{.QuakeCount}} gempa{{end}} · {{if .HotspotNotice}}Hotspot · {{.HotspotNotice}}{{else}}{{.HotspotCount}} hotspot{{end}}</strong>
+          {{if .LatestQuake}}<span>Terbaru: {{.LatestQuake.Title}}</span>{{else}}<span>Lihat status sumber di peta</span>{{end}}
         </div>
       </a>
     </div>

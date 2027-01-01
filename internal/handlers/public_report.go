@@ -116,9 +116,20 @@ func (a *App) LaporPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Wilayah from the pin; falls back to empty (validation on the admin side
-	// does not apply here — citizens do not pick a wilayah).
+	// Prefer a polygon match. Only accept active, known fallback regions.
 	region := a.Store.ResolveRegionName(r.Context(), lat, lng)
+	if region == "" {
+		manual := strings.TrimSpace(r.FormValue("region"))
+		if manual != "" {
+			regions, _ := a.Store.ListRegions(r.Context(), true)
+			for _, candidate := range regions {
+				if candidate.Name == manual {
+					region = manual
+					break
+				}
+			}
+		}
+	}
 
 	var photoPath string
 	if f, hdr, err := r.FormFile("photo"); err == nil {
@@ -175,6 +186,10 @@ func (a *App) reRenderLapor(w http.ResponseWriter, r *http.Request, code int, er
 	d["Categories"] = activeCategories(r, a)
 	d["ActiveNav"] = "lapor"
 	d["Errors"] = errs
+	if form == nil {
+		form = map[string]string{}
+	}
+	form["region"] = r.FormValue("region")
 	d["Form"] = form
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)

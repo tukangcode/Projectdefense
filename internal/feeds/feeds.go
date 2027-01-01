@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"civil-defense/internal/models"
@@ -57,6 +58,9 @@ var DefaultStations = []Station{
 
 // Poller periodically refreshes external hazard & weather caches.
 type Poller struct {
+	healthMu sync.RWMutex
+	health   map[string]FeedState
+
 	Store *store.Store
 	HTTP  *http.Client
 
@@ -73,6 +77,46 @@ type Poller struct {
 	OnUpdate func(reason string)
 	// OnNewCritical runs once for each newly observed critical earthquake (e.g. Telegram channel alert).
 	OnNewCritical func(item models.HazardItem)
+}
+
+// FeedState tracks polling independently of the number of events returned.
+type FeedState struct {
+	Status      string `json:"status"`
+	LastSuccess string `json:"last_success,omitempty"`
+}
+
+func (p *Poller) record(name string, ok bool) {
+	p.healthMu.Lock()
+	defer p.healthMu.Unlock()
+	if p.health == nil {
+		p.health = make(map[string]FeedState)
+	}
+	state := p.health[name]
+	state.Status = "error"
+	if ok {
+		state.Status = "ok"
+		state.LastSuccess = time.Now().UTC().Format(time.RFC3339)
+	}
+	p.health[name] = state
+}
+
+func (p *Poller) State(name string) FeedState {
+	if p == nil || (name == "hotspots" && p.NASAFirmsKey == "") {
+		return FeedState{Status: "disabled"}
+	}
+	p.healthMu.RLock()
+	state, exists := p.health[name]
+	p.healthMu.RUnlock()
+	if !exists {
+		return FeedState{Status: "pending"}
+	}
+	// Allow two normal polling cycles plus a margin for slow providers.
+	window := map[string]time.Duration{"earthquakes": 12, "hotspots": 35, "weather": 45}
+	last, err := time.Parse(time.RFC3339, state.LastSuccess)
+	if state.Status == "ok" && (err != nil || time.Since(last) > window[name]*time.Minute) {
+		state.Status = "stale"
+	}
+	return state
 }
 
 func NewPoller(st *store.Store, firmsKey string) *Poller {
@@ -142,15 +186,14 @@ func (p *Poller) syncAll(ctx context.Context, emitAlerts bool) {
 func (p *Poller) syncEarthquakes(ctx context.Context, emitAlerts bool) {
 	items, src, err := p.FetchEarthquakes(ctx)
 	if err != nil {
+		p.record("earthquakes", false)
 		if ctx.Err() == nil {
 			log.Printf("feeds: earthquakes (%s): %v", src, err)
 		}
 		return
 	}
-	if len(items) == 0 {
-		return
-	}
 	inserted, err := p.Store.UpsertHazardItems(ctx, items)
+	p.record("earthquakes", err == nil)
 	if err != nil {
 		if ctx.Err() == nil {
 			log.Printf("feeds: save earthquakes: %v", err)
@@ -176,7 +219,7 @@ func (p *Poller) syncWeather(ctx context.Context) {
 	if len(stations) == 0 {
 		stations = DefaultStations
 	}
-	updated := false
+	updated := 0
 	for _, st := range stations {
 		snap, err := p.FetchWeather(ctx, st)
 		if err != nil {
@@ -191,9 +234,10 @@ func (p *Poller) syncWeather(ctx context.Context) {
 			}
 			continue
 		}
-		updated = true
+		updated++
 	}
-	if updated && p.OnUpdate != nil {
+	p.record("weather", updated == len(stations))
+	if updated > 0 && p.OnUpdate != nil {
 		p.OnUpdate("hazards_weather")
 	}
 }
@@ -201,15 +245,14 @@ func (p *Poller) syncWeather(ctx context.Context) {
 func (p *Poller) syncHotspots(ctx context.Context) {
 	items, err := p.FetchHotspots(ctx)
 	if err != nil {
+		p.record("hotspots", false)
 		if ctx.Err() == nil {
 			log.Printf("feeds: nasa firms hotspots: %v", err)
 		}
 		return
 	}
-	if len(items) == 0 {
-		return
-	}
 	inserted, err := p.Store.UpsertHazardItems(ctx, items)
+	p.record("hotspots", err == nil)
 	if err != nil {
 		if ctx.Err() == nil {
 			log.Printf("feeds: save hotspots: %v", err)
@@ -576,6 +619,9 @@ func (p *Poller) FetchWeather(ctx context.Context, st Station) (models.WeatherSn
 		return models.WeatherSnapshot{}, fmt.Errorf("parse forecast: %w", err)
 	}
 
+	if _, err := time.Parse("2006-01-02T15:04", fc.Current.Time); err != nil {
+		return models.WeatherSnapshot{}, fmt.Errorf("invalid forecast observation time: %w", err)
+	}
 	snap := models.WeatherSnapshot{
 		StationKey:   st.Key,
 		StationName:  st.Name,

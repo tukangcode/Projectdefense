@@ -184,3 +184,24 @@ func formatInt64(v int64) string {
 	}
 	return string(buf[i:])
 }
+
+func TestFeedRecoveryAndTimedOutRefresh(t *testing.T) {
+	p := NewPoller(nil, "")
+	p.record("earthquakes", true)
+	ok := p.State("earthquakes")
+	if ok.Status != "ok" || ok.LastSuccess == "" {
+		t.Fatal(ok)
+	}
+	p.record("earthquakes", false)
+	if bad := p.State("earthquakes"); bad.Status != "error" || bad.LastSuccess != ok.LastSuccess {
+		t.Fatal(bad)
+	}
+	p.health["earthquakes"] = FeedState{Status: "ok", LastSuccess: time.Now().Add(-time.Hour).Format(time.RFC3339)}
+	if p.State("earthquakes").Status != "stale" {
+		t.Fatal("poller stopped without stale indication")
+	}
+	p.record("earthquakes", true)
+	if p.State("earthquakes").Status != "ok" {
+		t.Fatal("did not recover")
+	}
+}

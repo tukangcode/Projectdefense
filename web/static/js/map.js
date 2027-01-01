@@ -737,21 +737,39 @@
 
     var bar = document.getElementById('hazardStatusBar');
     if (!bar) return;
-    if (!weather.length && !quakes.length && !hotspots.length) {
+    var feeds = (data.meta || {}).feeds || {};
+    var messages = { pending: 'menunggu data', disabled: 'nonaktif', stale: 'data lama', error: 'gagal diperbarui' };
+    function status(name) { return (feeds[name] || {}).status || 'error'; }
+    function chip(name, label, count, icon) {
+      var state = status(name);
+      var text = state === 'ok' ? count + ' ' + label : label + ' · ' + (messages[state] || 'tidak tersedia');
+      if (state !== 'ok' && count) text += ' (' + count + ' tersimpan)';
+      return '<span class="hazard-chip"><i class="bi bi-' + icon + '"></i> ' + escapeHtml(text) + '</span>';
+    }
+    if (['weather', 'earthquakes', 'hotspots'].every(function (k) { return status(k) === 'disabled'; })) {
       bar.hidden = true;
       return;
     }
     var html = '';
+    if (status('weather') !== 'ok') {
+      html += '<div class="hazard-alert-note">Cuaca · ' + escapeHtml(messages[status('weather')] || 'tidak tersedia') + '</div>';
+    }
     if (weather.length) {
       html += '<div class="hazard-weather-list">';
       weather.forEach(function (w) {
+        var stamp = String(w.observed_at || '').replace('T', ' ');
+        if (w.stale) {
+          html += '<div class="hazard-alert-note">' + escapeHtml(w.station_name) +
+            ' · Data cuaca kedaluwarsa' + (stamp ? ' · ' + escapeHtml(stamp) + ' WITA' : '') + '</div>';
+          return;
+        }
         var aqiHtml = w.us_aqi != null
           ? '<span class="hazard-aqi-pill ' + aqiClassFor(w.us_aqi) + '">AQI ' + escapeHtml(String(w.us_aqi)) + '</span>'
           : '';
         html += '<div class="hazard-weather-row">' +
           '<span class="hazard-station">' + escapeHtml(w.station_name) + '</span>' +
           '<span class="hazard-temp">' + Math.round(Number(w.temperature_c || 0)) + '°C · ' + escapeHtml(w.weather_label || '') + '</span>' +
-          aqiHtml +
+          '<small>' + escapeHtml(stamp) + ' WITA</small>' + aqiHtml +
           '</div>';
         if (w.alert_text) {
           html += '<div class="hazard-alert-note is-' + escapeHtml(w.alert_level || 'advisory') + '"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + escapeHtml(w.station_name) + ': ' + escapeHtml(w.alert_text) + '</div>';
@@ -760,18 +778,33 @@
       html += '</div>';
     }
     html += '<div class="hazard-counts">' +
-      '<span class="hazard-chip"><i class="bi bi-activity" aria-hidden="true"></i> ' + quakes.length + ' gempa</span>' +
-      '<span class="hazard-chip"><i class="bi bi-fire" aria-hidden="true"></i> ' + hotspots.length + ' hotspot</span>' +
+      chip('earthquakes', 'gempa', quakes.length, 'activity') +
+      chip('hotspots', 'hotspot', hotspots.length, 'fire') +
       '</div>';
     bar.innerHTML = html;
     bar.hidden = false;
   }
 
+  var hazardRequest = 0;
   function loadHazards() {
-    fetch((window.KCD_BASE || '') + '/api/hazards', { headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data) renderHazards(data); })
-      .catch(function () { /* keep last known hazard state */ });
+    var request = ++hazardRequest;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 20000);
+    return fetch((window.KCD_BASE || '') + '/api/hazards', {
+      headers: { Accept: 'application/json' }, signal: controller.signal
+    }).then(function (r) {
+      if (!r.ok) throw Error('hazards');
+      return r.json();
+    }).then(function (data) {
+      if (request === hazardRequest) renderHazards(data);
+    }).catch(function () {
+      if (request !== hazardRequest) return;
+      var bar = document.getElementById('hazardStatusBar');
+      if (bar) {
+        bar.textContent = 'Pantauan bahaya gagal diperbarui. Penanda yang tersisa berasal dari data terakhir.';
+        bar.hidden = false;
+      }
+    }).finally(function () { clearTimeout(timer); });
   }
 
   loadMap(false);

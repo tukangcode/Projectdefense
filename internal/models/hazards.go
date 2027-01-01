@@ -23,6 +23,7 @@ type HazardItem struct {
 // WeatherSnapshot holds the latest live weather and air quality reading for a
 // monitored station (e.g., Tenggarong, Samarinda).
 type WeatherSnapshot struct {
+	Stale        bool     `json:"stale"`
 	StationKey   string   `json:"station_key"`
 	StationName  string   `json:"station_name"`
 	Latitude     float64  `json:"latitude"`

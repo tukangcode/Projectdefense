@@ -18,6 +18,13 @@ func (a *App) AdminRegions(w http.ResponseWriter, r *http.Request) {
 	list, _ := a.Store.ListRegions(r.Context(), false)
 	d := a.base(r, "Wilayah")
 	d["Regions2"] = list
+	unmapped := 0
+	for _, region := range list {
+		if region.IsActive && !region.HasPolygon() {
+			unmapped++
+		}
+	}
+	d["Unmapped"] = unmapped
 	d["ActiveNav"] = "regions"
 	d["Edit"] = &models.Region{IsActive: true, Color: "#0d6efd", SortOrder: len(list) + 1}
 	if id := atoi64(r.URL.Query().Get("edit")); id > 0 {

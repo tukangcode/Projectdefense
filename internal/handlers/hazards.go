@@ -9,26 +9,57 @@ import (
 	"strings"
 	"time"
 
+	"civil-defense/internal/feeds"
 	"civil-defense/internal/models"
 )
+
+func (a *App) loadHazards(ctx context.Context) ([]models.HazardItem, []models.HazardItem, []models.WeatherSnapshot, map[string]feeds.FeedState) {
+	states := make(map[string]feeds.FeedState)
+	for _, name := range []string{"earthquakes", "hotspots", "weather"} {
+		states[name] = a.Poller.State(name)
+	}
+	failed := func(name string) {
+		state := states[name]
+		state.Status = "error"
+		states[name] = state
+	}
+	quakes := []models.HazardItem{}
+	hotspots := []models.HazardItem{}
+	weather := []models.WeatherSnapshot{}
+	var err error
+	if states["earthquakes"].Status != "disabled" {
+		quakes, err = a.Store.ListActiveHazards(ctx, "earthquake", 50)
+		if err != nil {
+			failed("earthquakes")
+			quakes = []models.HazardItem{}
+		}
+	}
+	if states["hotspots"].Status != "disabled" {
+		hotspots, err = a.Store.ListActiveHazards(ctx, "hotspot", 200)
+		if err != nil {
+			failed("hotspots")
+			hotspots = []models.HazardItem{}
+		}
+	}
+	if states["weather"].Status != "disabled" {
+		weather, err = a.Store.ListWeatherSnapshots(ctx)
+		if err != nil {
+			failed("weather")
+			weather = []models.WeatherSnapshot{}
+		}
+	}
+	now := time.Now()
+	for i := range weather {
+		weather[i].Stale = weatherStale(weather[i].ObservedAt, now)
+	}
+
+	return quakes, hotspots, weather, states
+}
 
 // HazardsAPI serves cached external hazard telemetry (BMKG/USGS earthquakes,
 // NASA FIRMS hotspots, and Open-Meteo weather + air quality snapshots).
 func (a *App) HazardsAPI(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	quakes, err := a.Store.ListActiveHazards(ctx, "earthquake", 50)
-	if err != nil {
-		quakes = []models.HazardItem{}
-	}
-	hotspots, err := a.Store.ListActiveHazards(ctx, "hotspot", 200)
-	if err != nil {
-		hotspots = []models.HazardItem{}
-	}
-	weather, err := a.Store.ListWeatherSnapshots(ctx)
-	if err != nil {
-		weather = []models.WeatherSnapshot{}
-	}
-
+	quakes, hotspots, weather, states := a.loadHazards(r.Context())
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "public, max-age=60")
 	_ = json.NewEncoder(w).Encode(map[string]any{
@@ -36,11 +67,18 @@ func (a *App) HazardsAPI(w http.ResponseWriter, r *http.Request) {
 		"hotspots":    hotspots,
 		"weather":     weather,
 		"meta": map[string]any{
-			"firms_enabled":     a.Cfg.NASAFirmsKey != "",
+			"feeds":             states,
+			"firms_enabled":     states["hotspots"].Status != "disabled",
 			"count_earthquakes": len(quakes),
 			"count_hotspots":    len(hotspots),
 		},
 	})
+}
+
+// Open-Meteo returns local wall time for Asia/Makassar without an offset.
+func weatherStale(observed string, now time.Time) bool {
+	t, err := time.ParseInLocation("2006-01-02T15:04", observed, time.FixedZone("WITA", 8*3600))
+	return err != nil || now.Sub(t) >= time.Hour || t.After(now.Add(5*time.Minute))
 }
 
 // BroadcastReport posts an approved/published report summary to the configured

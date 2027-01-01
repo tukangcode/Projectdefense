@@ -8,6 +8,7 @@
 {{template "admin_sidebar" .}}
 <main id="konten" class="admin-content" tabindex="-1">
   <h1 class="h3 mb-2">Wilayah (batas administratif)</h1>
+  {{if .Unmapped}}<p class="alert alert-warning">{{.Unmapped}} wilayah aktif belum memiliki poligon. Gambar batas atau masukkan GeoJSON agar pin dapat dikenali otomatis.</p>{{end}}
   <div class="alert alert-light border small mb-3">
     <strong>Wilayah ≠ Zona.</strong> Wilayah adalah batas administratif (Tenggarong, Loa Kulu, …),
     Zona adalah overlay operasi (wabah / safe / inti).

@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/http/httptest"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"civil-defense/internal/db"
+	"civil-defense/internal/feeds"
 	"civil-defense/internal/models"
 	"civil-defense/internal/store"
 	"civil-defense/internal/telegram"
@@ -117,5 +119,47 @@ func TestOperationalMapWindowAndRegion(t *testing.T) {
 	list, err := app.Store.MapFacilities(r.Context(), "klinik", f.Region)
 	if err != nil || len(list) != 1 || list[0].Region != f.Region {
 		t.Fatalf("facilities: %v %+v", err, list)
+	}
+}
+
+func TestWeatherFreshnessWITA(t *testing.T) {
+	now := time.Date(2026, 12, 1, 16, 30, 0, 0, time.UTC)
+	for input, want := range map[string]bool{
+		"2026-12-02T00:15": false, "2026-12-01T23:30": true,
+		"2026-12-02T02:15": true, "": true,
+	} {
+		if weatherStale(input, now) != want {
+			t.Errorf("wrong freshness for %q", input)
+		}
+	}
+}
+
+func TestHazardsUnavailableIsNotZero(t *testing.T) {
+	app, _ := stabilityApp(t)
+	read := func() map[string]feeds.FeedState {
+		rec := httptest.NewRecorder()
+		app.HazardsAPI(rec, httptest.NewRequest("GET", "/api/hazards", nil))
+		var data struct {
+			Meta struct {
+				Feeds map[string]feeds.FeedState
+			}
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &data); err != nil {
+			t.Fatal(err)
+		}
+		return data.Meta.Feeds
+	}
+	if read()["weather"].Status != "disabled" {
+		t.Fatal("poller off")
+	}
+	app.Poller = feeds.NewPoller(app.Store, "")
+	if state := read(); state["hotspots"].Status != "disabled" || state["earthquakes"].Status != "pending" {
+		t.Fatal(state)
+	}
+	if err := app.Store.DB.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if state := read(); state["earthquakes"].Status != "error" || state["weather"].Status != "error" {
+		t.Fatal(state)
 	}
 }
