@@ -33,6 +33,7 @@ func (a *App) AdminReports(w http.ResponseWriter, r *http.Request) {
 	pages := (total + limit - 1) / limit
 	d := a.base(r, "Kelola Laporan")
 	d["Reports"] = list
+	d["Conversations"], _ = a.Store.ConversationStates(r.Context(), list)
 	d["Categories"] = cats
 	d["Total"] = total
 	d["Page"] = page

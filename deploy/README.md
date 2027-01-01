@@ -17,7 +17,7 @@ Produces `dist\kcd-linux-amd64-0.4.0.zip` containing:
 
 ```
 kukar-defense-linux        # static binary, CGO off
-migrations/                # 001..018 (run automatically at startup)
+migrations/                # 001..020 (run automatically at startup)
 web/static/                # css + js (served from disk, not embedded)
 deploy/install.sh
 deploy/kukar-defense.service
@@ -50,6 +50,13 @@ sudo bash deploy/install.sh
 Read the initial password locally from the protected environment file and change it
 after signing in. An upgrade preserves existing credentials. Back up custom DB paths
 separately. Confirm APP_URL and the contact directory before making the site public.
+
+### Optional v0.6 device alerts
+
+For Web Push set `WEB_PUSH_CONTACT` to a real mailto or HTTPS contact in `/opt/kcd/.env`.
+Restart the service and keep the private `/opt/kcd/data/kukar.db.vapid` key alongside secure
+database backups. Leave the setting empty to use the in-app inbox only. Proxy
+`/komodos-sw.js` under the configured application prefix without redirects.
 
 ## 3. TLS + SSE (Caddy)
 

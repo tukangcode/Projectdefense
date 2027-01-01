@@ -20,13 +20,12 @@ func (a *App) LaporGet(w http.ResponseWriter, r *http.Request) {
 	d := a.base(r, "Lapor Kejadian")
 	d["Categories"] = activeCategories(r, a)
 	d["ActiveNav"] = "lapor"
-	d["Submitted"] = r.URL.Query().Get("ok") == "1"
-	if d["Submitted"] == true {
+	submitted := r.URL.Query().Get("ok") == "1"
+	d["Submitted"] = submitted
+	d["Form"] = map[string]string{"reporter_name": a.Auth.Username(r)}
+	if submitted {
 		d["LastTicket"] = a.Auth.Sessions.GetInt64(r.Context(), "submitted_ticket")
 		a.Auth.Sessions.Remove(r.Context(), "submitted_ticket")
-	}
-	d["Form"] = map[string]string{"reporter_name": a.Auth.Username(r)}
-	if r.URL.Query().Get("ok") == "1" {
 		d["FlashType"] = ""
 		d["FlashMsg"] = ""
 	}

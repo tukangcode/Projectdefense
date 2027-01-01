@@ -6,7 +6,7 @@
 #
 # Expects this layout at the release root:
 #   kukar-defense-linux   (cross-compiled static binary)
-#   migrations/           (001..018 sql)
+#   migrations/           (001..020 sql)
 #   web/static/           (css + js, served from disk)
 #   deploy/.env.example   (template; copied to /opt/kcd/.env on first install)
 set -euo pipefail

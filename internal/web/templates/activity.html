@@ -40,6 +40,11 @@
   <article class="activity-panel mt-3">
     <div class="activity-meta"><b>{{.Number}}</b><span>{{.State}}</span></div>
     <h2 class="h4 mt-2">{{.Title}}</h2>
+    {{with $.Details}}
+    <div class="small mb-2">{{.CategoryName}} · {{formatDT .IncidentTime}} · {{if .Region}}{{.Region}}{{else}}Belum dipetakan{{end}}</div>
+    {{if .LocationName}}<p class="mb-1">{{.LocationName}}</p>{{end}}
+    {{if .Description}}<p class="activity-message mb-3">{{.Description}}</p>{{end}}
+    {{end}}
     {{if .Public}}<a href="{{base}}/report/{{.Ticket}}">Buka laporan publik →</a>{{end}}
     {{if eq .Status "ditolak"}}
       <p class="small text-muted">{{.When}} WITA</p>

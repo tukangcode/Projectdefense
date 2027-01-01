@@ -19,7 +19,10 @@
     <div class="table-responsive admin-table-wrap" tabindex="0" role="region" aria-label="Tabel laporan"><table class="table mb-0 align-middle">
       <thead><tr><th>Judul</th><th>Kategori</th><th>Wilayah</th><th>Status</th><th>Waktu</th><th><span class="visually-hidden">Tindakan</span></th></tr></thead>
       <tbody>{{range .Reports}}<tr class="{{if eq .Status "belum_diverifikasi"}}admin-pending-row{{end}}">
-        <td class="admin-title-cell">{{.Title}}{{if eq .Status "belum_diverifikasi"}}<div class="admin-reporter"><i class="bi bi-person" aria-hidden="true"></i> {{if .ReporterName}}{{.ReporterName}}{{else}}Tanpa nama{{end}}{{if .ReporterContact}} · {{.ReporterContact}}{{end}}{{if .Source}} · {{.Source}}{{end}}</div>{{end}}</td>
+        <td class="admin-title-cell">{{.Title}}
+          {{with index $.Conversations .ID}}
+          <div class="small mt-1">{{if eq . "reply"}}<strong>Jawaban baru dari pelapor</strong>{{else}}Menunggu jawaban pelapor{{end}}</div>
+          {{end}}{{if eq .Status "belum_diverifikasi"}}<div class="admin-reporter"><i class="bi bi-person" aria-hidden="true"></i> {{if .ReporterName}}{{.ReporterName}}{{else}}Tanpa nama{{end}}{{if .ReporterContact}} · {{.ReporterContact}}{{end}}{{if .Source}} · {{.Source}}{{end}}</div>{{end}}</td>
         <td><span class="badge kcd-category-badge" style="--kcd-category-color:{{.CategoryColor}}"><span class="kcd-color-dot" aria-hidden="true"></span>{{.CategoryName}}</span></td><td>{{if .Region}}{{.Region}}{{else}}Belum dipetakan{{end}}</td><td><span class="badge {{statusBadge .Status}}">{{statusLabel .Status}}</span></td><td class="small">{{formatDT .IncidentTime}}</td>
         <td><div class="admin-row-actions">
           <a class="btn btn-sm admin-secondary" href="{{base}}/admin/reports/{{.ID}}/edit#timeline">Riwayat</a>

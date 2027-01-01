@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"civil-defense/internal/models"
 )
@@ -211,4 +212,46 @@ func (s *Store) MarkRead(ctx context.Context, uid, id int64) error {
 	_, err := s.DB.ExecContext(ctx, `UPDATE notifications SET read_at=datetime('now')
 		WHERE user_id=? AND (id=? OR ?=0) AND read_at IS NULL AND deliver_at<=datetime('now')`, uid, id, id)
 	return err
+}
+
+// OwnDetails is a deliberately narrow projection without internal moderation fields.
+func (s *Store) OwnDetails(ctx context.Context, id, uid int64) (models.Report, error) {
+	var r models.Report
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT c.name,r.incident_time,r.region,coalesce(r.location_name,''),coalesce(r.description,'')
+		FROM reports r JOIN categories c ON c.id=r.category_id
+		WHERE r.id=? AND r.created_by=?`, id, uid).Scan(&r.CategoryName, &r.IncidentTime, &r.Region, &r.LocationName, &r.Description)
+	return r, err
+}
+
+// ConversationStates fetches only the latest exchange for pending rows on this admin page.
+func (s *Store) ConversationStates(ctx context.Context, list []models.Report) (map[int64]string, error) {
+	result := make(map[int64]string)
+	var ids []any
+	for _, r := range list {
+		if r.Status == "belum_diverifikasi" {
+			ids = append(ids, r.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return result, nil
+	}
+	marks := strings.Repeat("?,", len(ids)-1) + "?"
+	rows, err := s.DB.QueryContext(ctx, `
+		SELECT report_id,kind FROM incident_events
+		WHERE id IN (SELECT max(id) FROM incident_events WHERE report_id IN (`+marks+`) GROUP BY report_id)
+		AND kind IN ('question','reply')`, ids...)
+	if err != nil {
+		return result, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var kind string
+		if err := rows.Scan(&id, &kind); err != nil {
+			return result, err
+		}
+		result[id] = kind
+	}
+	return result, rows.Err()
 }

@@ -130,6 +130,9 @@ func (s *Store) RenameRegion(ctx context.Context, oldName, newName string) error
 	if _, err := tx.ExecContext(ctx, `UPDATE reports SET region=? WHERE region=?`, newName, oldName); err != nil {
 		return err
 	}
+	if _, err := tx.ExecContext(ctx, `UPDATE alert_preferences SET region=? WHERE region=?`, newName, oldName); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE facilities SET region=? WHERE region=?`, newName, oldName); err != nil {
 		return err
 	}

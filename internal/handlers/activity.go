@@ -64,6 +64,11 @@ func (a *App) MyReports(w http.ResponseWriter, r *http.Request) {
 		}
 		d["Ticket"] = list[0]
 		if list[0].Status != "ditolak" {
+			d["Details"], err = a.Store.OwnDetails(r.Context(), id, uid)
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
 			d["Events"], err = a.Store.Timeline(r.Context(), id, true)
 			if err != nil {
 				http.Error(w, "Riwayat tidak tersedia.", 500)

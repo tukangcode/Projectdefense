@@ -23,6 +23,7 @@ jobs:
           go-version-file: go.mod
       - run: bash -n deploy/install.sh
       - run: python3 tests/contact_upgrade.py
+      - run: python3 tests/activity_sql.py
       - run: go test -count=1 ./...
       - run: go build -o komodos.exe ./cmd/server
       - name: Prepare local UI dependencies

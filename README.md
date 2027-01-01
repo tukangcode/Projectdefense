@@ -9,7 +9,35 @@ Emergency map for Kutai Kartanegara — LiveuMap-style.
 - **VPS target:** 2 CPU / 2GB RAM / 22GB SSD
 - **Design pass:** **complete** — Modern public/admin UI, map reliability, special areas, and Part 9 final QA done
 
-## Stability and data integrity (v0.5 branch)
+## Komodos v0.6 · Riwayat, Laporan Saya dan notifikasi
+
+- Setelah mengirim lewat **Lapor**, buka **Laporan Saya** di `/laporan-saya`. Nomor tiket memakai ID laporan, misalnya `KCD-000042`. Filter berdasarkan status, baca jawaban petugas atau buka detail untuk membalas permintaan informasi. Tiket hanya bisa dibuka oleh pemiliknya.
+- Di **Admin → Laporan → Riwayat**, petugas dapat mengajukan pertanyaan pribadi sebelum menyetujui laporan. Penolakan menghapus laporan tertunda beserta foto dan percakapannya. Pemilik tetap memperoleh tanda terima berisi nomor, judul, waktu, dan alasan penolakan.
+- Pada laporan terbit, petugas dapat menambahkan **Perkembangan** atau **Koreksi** yang terlihat di halaman publik. Simpan perubahan formulir sebelum menulis pembaruan. Setiap tindakan memeriksa revisi. Pesan pribadi dan catatan moderasi tidak pernah disalin ke riwayat publik.
+- Telegram dari chat yang diizinkan tetap terbit langsung setelah konfirmasi. Tidak ada pemetaan otomatis dari akun Telegram ke akun warga.
+- Buka **Notifikasi** di `/notifikasi` untuk memilih satu wilayah dan satu kategori atau semuanya, prioritas minimum, dan apakah perubahan selanjutnya perlu diikuti. Pilihan awal hanya laporan sendiri. Langganan publik dapat dikirim langsung atau dikumpulkan untuk pukul **07.00 WITA** berikutnya. Pesan pribadi tidak perlu menunggu ringkasan.
+- Kotak masuk menyimpan status baca per akun. Lonceng memeriksa jumlah yang belum dibaca setiap 30 detik selama tab terlihat. Laporan yang ditarik untuk peninjauan tidak lagi muncul di kotak masuk pelanggan lain.
+
+### Upgrade and optional Web Push
+
+Back up SQLite before starting the new binary. Ship `migrations/` and `web/static/` together.
+019 creates a single baseline entry per existing report without sending old alerts. 020 installs the
+SQLite triggers that keep the event log and inbox in the same transaction as each report change.
+Run one delivery worker per database.
+
+The in-app inbox works without push configuration. To enable device alerts, serve the app over
+HTTPS, set `WEB_PUSH_CONTACT` to a real contact (for example `mailto:ops@example.org`) and restart.
+The first start creates the private signing key beside the database at `<DB_PATH>.vapid`.
+Keep it outside served directories, back it up privately and reuse it on upgrades.
+On a supported browser open **Notifikasi → Aktifkan di perangkat ini** and grant permission.
+The server supports FCM, Mozilla and Apple endpoints. Signing out detaches the device registered in that session.
+
+Every 20 seconds the worker batches due unread items into an empty Web Push signal per device.
+The service worker shows a generic message. Opening it brings the user to the authenticated inbox.
+The worker removes expired subscriptions and backs off after transient errors. Delivery depends on
+browser and provider availability. CI uses a mock transport and never contacts a live push service.
+
+## Stability and data integrity (v0.5)
 
 - The public map and home preview default to 24 hours. Use the time filter for older incidents. Thematic presets keep their chosen window. Facility pins respect the selected region.
 - Trusted Telegram submissions publish immediately on confirmation. The web form requires approval. A region is never guessed from a missing boundary. Add authoritative polygons in `/admin/regions`. A citizen's optional region is used only when the pin has no match.

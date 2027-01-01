@@ -72,3 +72,17 @@ Do not point these scripts at production. Raw GeoJSON behavior is covered by
 - `sqlite3` connections must go through `_common.connect()`. Python defaults to
   `PRAGMA foreign_keys = OFF`, which is how an earlier version of these tests
   left orphaned audit rows behind.
+
+## v0.6 checks
+
+Run `python3 tests/activity_sql.py` against an in-memory database to check migration,
+ownership, category, region and priority selection, deduplication, withdrawal and daily scheduling.
+Run `go test ./...` for the server and mock Web Push transport. After preparing local assets and
+building `komodos.exe`, run `python3 tests/clean_install.py` for an isolated server with two test
+accounts. It exercises private replies, concurrent submissions, public corrections, status history,
+rejection receipts, device registration and read state.
+
+For a device test use a staging site over HTTPS. Subscribe on one browser and select live delivery.
+In another account approve a matching pending report. The first browser should receive a generic
+notification, and its inbox should show one matching report. Repeat after turning off the device.
+The inbox should continue to receive updates without a device alert.
