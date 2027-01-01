@@ -1,6 +1,6 @@
 {{define "page_special_detail.html"}}
 <!DOCTYPE html>
-<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title><meta name="description" content="{{if .Area.Title}}{{.Area.Title}}{{else}}{{.Area.Name}} di Kutai Kartanegara{{end}}"></head>
+<html lang="id"><head>{{template "head_map" .}}<title>{{.Title}} | {{.AppName}}</title><meta name="description" content="{{if .Area.Title}}{{.Area.Title}}{{else}}{{.Area.Name}}{{end}}"></head>
 <body class="special-modern" style="--area-color:{{.AreaType.Color}}">
 {{template "nav_public" .}}
 <main id="konten" class="container py-4 py-md-5" tabindex="-1">

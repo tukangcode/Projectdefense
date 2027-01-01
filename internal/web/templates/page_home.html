@@ -3,8 +3,8 @@
 <html lang="id" data-type="software" data-radius="soft" data-buttons="tonal">
 <head>
   {{template "head_map" .}}
-  <title>Peta Kejadian Kutai Kartanegara | {{.AppName}}</title>
-  <meta name="description" content="Pantau laporan kejadian yang telah diperiksa petugas dan lihat lokasi fasilitas di Kutai Kartanegara.">
+  <title>Peta Kejadian | {{.AppName}}</title>
+  <meta name="description" content="Pantau laporan kejadian yang telah diperiksa petugas dan lihat lokasi fasilitas.">
   <meta name="page-type" content="software"><meta name="site-kind" content="software">
 </head>
 <body class="home-modern">
@@ -31,7 +31,7 @@
             <span>Peta operasional</span>
             <a href="{{base}}/map" aria-label="Buka peta kejadian"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></a>
           </div>
-          <div id="homeMapPreview" role="region" aria-label="Peta interaktif pratinjau laporan Kutai Kartanegara"></div>
+          <div id="homeMapPreview" role="region" aria-label="Peta interaktif pratinjau laporan warga"></div>
           <div class="modern-map-footer">
             <span><span class="modern-live-dot" aria-hidden="true"></span><span id="homeMapReportCount">{{.Stats.Active}}</span> laporan ditampilkan</span>
             <span id="homeMapStatus">Memuat peta…</span>

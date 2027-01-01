@@ -4,7 +4,7 @@
 <head>
   {{template "head_map" .}}
   <title>Peta Kejadian | {{.AppName}}</title>
-  <meta name="description" content="Peta interaktif laporan kejadian, fasilitas, wilayah, dan area khusus di Kutai Kartanegara.">
+  <meta name="description" content="Peta interaktif laporan kejadian, fasilitas, wilayah, dan area khusus.">
   <meta name="page-type" content="software"><meta name="site-kind" content="software">
 </head>
 <body class="map-modern">
@@ -49,7 +49,7 @@
 
   <section class="map-stage" aria-label="Peta operasional">
     <div class="map-mobile-bar">
-      <div><strong><span data-report-count>0</span> kejadian</strong><span>Kutai Kartanegara</span></div>
+      <div><strong><span data-report-count>0</span> kejadian</strong><span>{{.AppName}}</span></div>
       <button class="btn modern-btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mapFilters" aria-controls="mapFilters" aria-expanded="false"><i class="bi bi-funnel" aria-hidden="true"></i> Filter peta</button>
     </div>
     <div id="mapPublic" role="region" aria-label="Peta interaktif laporan dan fasilitas"></div>

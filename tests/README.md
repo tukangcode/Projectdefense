@@ -15,7 +15,7 @@ python tests\run_all.py
 ```
 
 `run_all.py` runs `go test ./...`, then the JavaScript polygon test, then the
-Python suites. It **copies `data/kukar.db` to a temp file and starts the server
+Python suites. It **copies `data/komodos.db` to a temp file and starts the server
 on port 8099** against that copy, so:
 
 - your dev server on `:8080` is never touched
@@ -32,7 +32,7 @@ server is using:
 
 ```powershell
 $env:KCD_BASE = "http://127.0.0.1:8080"
-$env:KCD_DB   = ".\data\kukar.db"
+$env:KCD_DB   = ".\data\komodos.db"
 python tests\test_citizen_auth.py
 ```
 

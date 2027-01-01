@@ -10,17 +10,17 @@ Alternatively unpack the CI artifact `komodos-ui` directly into `web/static/vend
 On the VPS install `sqlite3` for backups on upgrade and `curl` for the health check.
 
 ```powershell
-.\deploy\build-linux.ps1 -Version 0.4.0
+.\deploy\build-linux.ps1 -Version 0.6.0
 ```
 
-Produces `dist\kcd-linux-amd64-0.4.0.zip` containing:
+Produces `dist\kcd-linux-amd64-0.6.0.zip` containing:
 
 ```
-kukar-defense-linux        # static binary, CGO off
-migrations/                # 001..020 (run automatically at startup)
+komodos-linux        # static binary, CGO off
+migrations/                # 001..021 (run automatically at startup)
 web/static/                # css + js (served from disk, not embedded)
 deploy/install.sh
-deploy/kukar-defense.service
+deploy/komodos.service
 deploy/Caddyfile
 deploy/.env.example
 deploy/README.md
@@ -31,10 +31,15 @@ ARM VPS: `.\deploy\build-linux.ps1 -Arch arm64`.
 
 ## 2. Install on the VPS
 
+When upgrading a differently named systemd unit, stop and disable the old unit
+before running the installer. Keep the existing `/opt/kcd/.env` and its `DB_PATH`.
+The installer backs up databases under `/opt/kcd/data` with a `.db` suffix.
+Back up any external database separately. Do not start two units on the same database.
+
 ```bash
-scp dist/kcd-linux-amd64-0.4.0.zip root@VPS:/tmp/
+scp dist/kcd-linux-amd64-0.6.0.zip root@VPS:/tmp/
 ssh root@VPS
-cd /tmp && unzip -o kcd-linux-amd64-0.4.0.zip -d kcd && cd kcd
+cd /tmp && unzip -o kcd-linux-amd64-0.6.0.zip -d kcd && cd kcd
 sudo bash deploy/install.sh
 ```
 
@@ -44,7 +49,7 @@ sudo bash deploy/install.sh
 2. lays out `/opt/kcd` (`data/uploads`, `migrations`, `web/static`, `backups`)
 3. backs up an existing default database via SQLite's backup API before replacing files
 4. creates a new `/opt/kcd/.env` with a random session secret and administrator password on first install
-5. installs, enables and starts `kukar-defense.service`
+5. installs, enables and starts `komodos.service`
 6. probes `http://127.0.0.1:8080/healthz`
 
 Read the initial password locally from the protected environment file and change it
@@ -54,7 +59,7 @@ separately. Confirm APP_URL and the contact directory before making the site pub
 ### Optional v0.6 device alerts
 
 For Web Push set `WEB_PUSH_CONTACT` to a real mailto or HTTPS contact in `/opt/kcd/.env`.
-Restart the service and keep the private `/opt/kcd/data/kukar.db.vapid` key alongside secure
+Restart the service and keep the private `/opt/kcd/data/komodos.db.vapid` key alongside secure
 database backups. Leave the setting empty to use the in-app inbox only. Proxy
 `/komodos-sw.js` under the configured application prefix without redirects.
 
@@ -83,8 +88,8 @@ location /api/events {
 ## 4. Operations
 
 ```bash
-systemctl status kukar-defense
-journalctl -u kukar-defense -f          # logs
+systemctl status komodos
+journalctl -u komodos -f          # logs
 curl -s localhost:8080/healthz          # {"status":"ok",...}
 curl -N https://DOMAIN/api/events       # SSE smoke test (Ctrl-C to stop)
 ```
@@ -92,13 +97,13 @@ curl -N https://DOMAIN/api/events       # SSE smoke test (Ctrl-C to stop)
 Use the SQLite backup API to include committed WAL changes while the server runs.
 
 ```bash
-sqlite3 /opt/kcd/data/kukar.db ".backup '/opt/kcd/backups/kukar-$(date +%F).db'"
+sqlite3 /opt/kcd/data/komodos.db ".backup '/opt/kcd/backups/komodos-$(date +%F).db'"
 ```
 
 Suggested cron (02:30 daily, keep 14 days):
 
 ```cron
-30 2 * * * sqlite3 /opt/kcd/data/kukar.db ".backup '/opt/kcd/backups/kukar-$(date +\%F).db'" && find /opt/kcd/backups -name 'kukar-*.db' -mtime +14 -delete
+30 2 * * * sqlite3 /opt/kcd/data/komodos.db ".backup '/opt/kcd/backups/komodos-$(date +\%F).db'" && find /opt/kcd/backups -name 'komodos-*.db' -mtime +14 -delete
 ```
 
 ## 5. Upgrade

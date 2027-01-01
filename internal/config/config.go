@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -70,7 +71,7 @@ func Load() (Config, error) {
 		AppURL:             strings.TrimRight(getenv("APP_URL", "http://localhost:8080"), "/"),
 		HTTPAddr:           getenv("HTTP_ADDR", ":8080"),
 		SessionSecret:      getenv("SESSION_SECRET", ""),
-		DBPath:             getenv("DB_PATH", "data/kukar.db"),
+		DBPath:             getenv("DB_PATH", "data/komodos.db"),
 		UploadDir:          getenv("UPLOAD_DIR", "data/uploads"),
 		LegacyUploadDir:    strings.TrimSpace(os.Getenv("LEGACY_UPLOAD_DIR")),
 		BootstrapAdminUser: getenv("BOOTSTRAP_ADMIN_USER", "admin"),
@@ -86,6 +87,15 @@ func Load() (Config, error) {
 		TelegramBroadcastChat: strings.TrimSpace(os.Getenv("TELEGRAM_BROADCAST_CHAT")),
 		HazardsEnabled:        getenvBool("HAZARDS_ENABLED", true),
 		NASAFirmsKey:          strings.TrimSpace(os.Getenv("NASA_FIRMS_KEY")),
+	}
+
+	// Avoid silently creating a second database after upgrading without an .env.
+	if strings.TrimSpace(os.Getenv("DB_PATH")) == "" {
+		if _, err := os.Stat(cfg.DBPath); os.IsNotExist(err) {
+			if files, _ := filepath.Glob("data/*.db"); len(files) > 0 {
+				return cfg, fmt.Errorf("existing database found in data/: set DB_PATH to the database to use")
+			}
+		}
 	}
 
 	// Telegram is optional, but a half-configured bot is a security hole: with a

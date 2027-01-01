@@ -79,7 +79,7 @@ func SeedIfEmpty(ctx context.Context, db *sql.DB, adminUser, adminPass string) e
 		name, phone, category, region string
 	}{
 		{"Polri 110", "110", "Polisi", "Semua Wilayah"},
-		{"Damkarmatan Kukar", "0541-661009", "Pemadam Kebakaran", "Semua Wilayah"},
+		{"Damkarmatan Tenggarong", "0541-661009", "Pemadam Kebakaran", "Semua Wilayah"},
 		{"RSUD Aji Muhammad Parikesit (telepon umum)", "0541-661015", "Rumah Sakit", "Tenggarong Seberang"},
 		{"PLN Tenggarong", "123", "Listrik", "Tenggarong"},
 	}

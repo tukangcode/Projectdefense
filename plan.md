@@ -215,7 +215,7 @@ During execution, keep Taste tooling and generated audit artifacts isolated unde
 
 **File:** `page_home.html`.
 
-- Hero: one clear H1, one sentence explaining live monitored conditions in Kutai Kartanegara, maximum two primary actions (**Lihat Peta**, **Lapor Kejadian**); emergency remains a visible text/secondary action.
+- Hero: one clear H1, one sentence explaining current conditions across covered areas, maximum two primary actions (**Lihat Peta**, **Lapor Kejadian**); emergency remains a visible text/secondary action.
 - Use real product content: recent incidents and category summary; no stock hero image or fake dashboard.
 - Reduce four equal-weight statistic cards to a compact summary strip; prioritize active/today counts over total lifetime count.
 - Make recent cards show category, plain status, location, time, title, and a clear detail link with consistent metadata alignment.

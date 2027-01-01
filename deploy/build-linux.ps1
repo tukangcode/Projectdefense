@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Cross-compile Kukar Civil Defense for Linux and build a deployable zip.
+  Cross-compile Komodos Civil Defense for Linux and build a deployable zip.
 
 .EXAMPLE
   .\deploy\build-linux.ps1
-  .\deploy\build-linux.ps1 -Arch arm64 -Version 0.4.0
+  .\deploy\build-linux.ps1 -Arch arm64 -Version 0.6.0
 #>
 param(
     [ValidateSet('amd64', 'arm64')]
@@ -29,7 +29,7 @@ $env:GOOS = 'linux'
 $env:GOARCH = $Arch
 $env:CGO_ENABLED = '0'
 try {
-    go build -trimpath -ldflags "-s -w" -o (Join-Path $repo 'kukar-defense-linux') ./cmd/server
+    go build -trimpath -ldflags "-s -w" -o (Join-Path $repo 'komodos-linux') ./cmd/server
     if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 }
 finally {
@@ -40,13 +40,13 @@ Write-Host "==> stage $stage"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage | Out-Null
 
-Copy-Item 'kukar-defense-linux' (Join-Path $stage 'kukar-defense-linux')
+Copy-Item 'komodos-linux' (Join-Path $stage 'komodos-linux')
 Copy-Item 'migrations' (Join-Path $stage 'migrations') -Recurse
 New-Item -ItemType Directory -Path (Join-Path $stage 'web') | Out-Null
 Copy-Item 'web\static' (Join-Path $stage 'web\static') -Recurse
 
 New-Item -ItemType Directory -Path (Join-Path $stage 'deploy') | Out-Null
-foreach ($f in 'install.sh', 'Caddyfile', 'kukar-defense.service', '.env.example', 'README.md') {
+foreach ($f in 'install.sh', 'Caddyfile', 'komodos.service', '.env.example', 'README.md') {
     Copy-Item (Join-Path 'deploy' $f) (Join-Path $stage "deploy\$f")
 }
 Copy-Item 'README.md' (Join-Path $stage 'README.md')
@@ -55,7 +55,7 @@ Set-Content -Path (Join-Path $stage 'VERSION') -Value $Version -NoNewline
 Write-Host "==> zip $zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
-Remove-Item 'kukar-defense-linux' -Force
+Remove-Item 'komodos-linux' -Force
 
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 2)
 Write-Host "==> done: $zip ($size MB)"

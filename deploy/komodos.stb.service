@@ -1,5 +1,5 @@
 [Unit]
-Description=Kukar Civil Defense
+Description=Komodos Civil Defense
 After=network-online.target
 Wants=network-online.target
 
@@ -9,7 +9,7 @@ User=kcd
 Group=kcd
 WorkingDirectory=/opt/kcd
 EnvironmentFile=/opt/kcd/.env
-ExecStart=/opt/kcd/kukar-defense
+ExecStart=/opt/kcd/komodos
 Restart=always
 RestartSec=3
 NoNewPrivileges=true

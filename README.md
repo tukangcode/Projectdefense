@@ -1,6 +1,6 @@
 # Komodos (Go rewrite)
 
-Emergency map for Kutai Kartanegara — LiveuMap-style.
+Community emergency map with incident reports, public facilities and live updates.
 
 - **Stack:** Go + Chi + SQLite (`modernc.org/sqlite`) + Leaflet + Bootstrap 5
 - **Realtime:** SSE (`/api/events`) — map refetches when data changes
@@ -8,6 +8,14 @@ Emergency map for Kutai Kartanegara — LiveuMap-style.
 - **Legacy PHP interim:** legacy web root (patched; keep until cutover)
 - **VPS target:** 2 CPU / 2GB RAM / 22GB SSD
 - **Design pass:** **complete** — Modern public/admin UI, map reliability, special areas, and Part 9 final QA done
+
+## Existing installations
+
+Keep the existing `.env` and `DB_PATH` when upgrading. Fresh installs default to
+`data/komodos.db`. Back up the database and its adjacent Web Push key before upgrading.
+If an older installation has no `.env`, explicitly set `DB_PATH` to its existing database.
+Migration 021 updates stock labels and keeps edited CMS pages and submitted reports.
+The Linux service is now `komodos.service`. See [deployment notes](deploy/README.md) for upgrades.
 
 ## Komodos v0.6 · Riwayat, Laporan Saya dan notifikasi
 
@@ -46,9 +54,8 @@ browser and provider availability. CI uses a mock transport and never contacts a
 - `/api/hazards` reports the state of each feed in `meta.feeds`. Pending, disabled, failed and overdue updates are distinct from an empty result. Weather observations at least one hour old are marked stale. Observation times are in WITA.
 - Back up the database before upgrading. Migration 017 adds report revisions. Migration 018 corrects matching legacy contacts and deactivates the old unconfirmed BPBD and PDAM entries for review in `/admin/contacts`. Custom numbers are preserved. Verify contacts before public launch.
 
-Contact references checked 2027-01-01: [Damkarmatan Kukar](https://damkarmatan.kukarkab.go.id/index.php/faq/),
-[RSUD A.M. Parikesit, general telephone](https://rsamp.kukarkab.go.id/informasi/kontak-kami),
-[Polri](https://eppid.polri.go.id/news/detail/4812), [PLN](https://cos.pln.co.id/wbs/laporan_non_wbs).
+Confirm regional phone numbers with the relevant fire department and hospital before launch.
+National contact references include [Polri](https://eppid.polri.go.id/news/detail/4812), [PLN](https://cos.pln.co.id/wbs/laporan_non_wbs).
 
 ## Quick start (Windows)
 
@@ -124,7 +131,7 @@ python tests\run_all.py
 ```
 
 Runs `go test ./...`, the JS polygon regression test, then the HTTP suites. It copies
-`data/kukar.db` to a temp file and serves it on port **8099**, so your dev server and real
+`data/komodos.db` to a temp file and serves it on port **8099**, so your dev server and real
 data are never touched. Details: **`tests/README.md`**.
 
 ## Security notes

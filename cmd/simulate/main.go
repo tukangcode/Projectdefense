@@ -154,10 +154,10 @@ func buildReports() []reportSpec {
 
 func buildFacilities() []facilitySpec {
 	return []facilitySpec{
-		{"RSUD Aji Muhammad Parikesit", "rumah_sakit", "Tenggarong", "0541-661234", "Jl. A. Yani, Tenggarong", "RSUD utama Kukar", "hospital", -0.4125, 117.0055},
+		{"RSUD Aji Muhammad Parikesit", "rumah_sakit", "Tenggarong", "0541-661234", "Jl. A. Yani, Tenggarong", "Rumah sakit umum daerah", "hospital", -0.4125, 117.0055},
 		{"Puskesmas Tenggarong", "puskesmas", "Tenggarong", "0541-661200", "Tenggarong", "Pelayanan kesehatan dasar", "hospital", -0.4067, 116.9924},
 		{"Damkar Tenggarong", "station_pemadam", "Tenggarong", "0541-661113", "Tenggarong", "Base pemadam", "fire", -0.4172, 116.9861},
-		{"Polres Kutai Kartanegara", "kantor_polis", "Tenggarong", "0541-661110", "Tenggarong", "Polres", "shield-fill-check", -0.4062, 116.9941},
+		{"Kantor Polres", "kantor_polis", "Tenggarong", "0541-661110", "Tenggarong", "Polres", "shield-fill-check", -0.4062, 116.9941},
 		{"Lapangan Merdeka", "lapangan", "Tenggarong", "", "Tenggarong", "Titik kumpul / evakuasi", "trophy", -0.4312, 117.0167},
 		{"Pasar Induk Tenggarong", "pasar", "Tenggarong", "", "Tenggarong", "Pusat distribusi", "shop", -0.4112, 117.0022},
 		{"Puskesmas Loa Kulu", "puskesmas", "Loa Kulu", "0541-700111", "Loa Kulu", "Puskesmas kecamatan", "hospital", -0.5050, 117.0180},

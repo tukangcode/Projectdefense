@@ -1,4 +1,4 @@
-# Caddyfile — reverse proxy for Kukar Civil Defense
+# Caddyfile — reverse proxy for Komodos Civil Defense
 #
 # Replace kcd.example.id with the real domain, then:
 #   sudo cp Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy

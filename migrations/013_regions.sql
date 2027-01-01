@@ -1,5 +1,5 @@
--- Complete wilayah list: all kecamatan of Kabupaten Kutai Kartanegara and
--- Kota Samarinda. Existing rows are kept (INSERT OR IGNORE on the unique
+-- Default administrative areas, including Samarinda.
+-- Existing rows are kept (INSERT OR IGNORE on the unique
 -- slug) because reports and facilities reference region names as TEXT.
 --
 -- Bukit Biru and Rempanga are kelurahan/desa, not kecamatan, but they were
@@ -7,7 +7,7 @@
 -- list and are moved to the end instead of being deleted.
 
 INSERT OR IGNORE INTO regions (name, slug, color, sort_order) VALUES
-    -- Kabupaten Kutai Kartanegara (20 kecamatan)
+    -- Initial coverage (20 kecamatan)
     ('Tenggarong',          'tenggarong',          '#dc3545', 1),
     ('Tenggarong Seberang', 'tenggarong-seberang', '#fd7e14', 2),
     ('Loa Kulu',            'loa-kulu',            '#0d6efd', 3),

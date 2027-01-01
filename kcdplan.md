@@ -10,7 +10,7 @@
 
 ## 1. What this project is
 
-LiveuMap-style emergency map for **Kutai Kartanegara** (Indonesian UI).
+LiveuMap-style community emergency map (Indonesian UI).
 
 - Public map (Leaflet) with reports + facilities
 - Admin CRUD (reports, facilities, users, CMS pages, contacts, zones)
@@ -57,7 +57,7 @@ LiveuMap-style emergency map for **Kutai Kartanegara** (Indonesian UI).
 - Admin: login/logout, dashboard, reports CRUD (+ photo), facilities CRUD (no photo yet), users add/delete (superadmin), settings = profile/password only
 - Legacy photos `/legacy/*`, importer, simulator
 
-### C) Data in SQLite (`data/kukar.db`) — verified 2026-11-12
+### C) Data in SQLite (`data/komodos.db`) — verified 2026-11-12
 - **28 reports** / **17 facilities** (mix import + `SIMULASI`)
 - `/api/map` returns **21 reports** by default — 7 are `selesai` and hidden unless `show_completed=1`. **28 is the DB truth; 21 is the default view.** Don't panic if the map count is lower.
 - Admin bootstrap after import
@@ -122,7 +122,7 @@ go build -o import-dump.exe ./cmd/import-mysql-dump
 
 Env (`.env` from `.env.example`):
 - `MAP_POLL_SECONDS=60` — **used by the frontend.** `map.js` reads `window.MAP_POLL_SECONDS`, applies a 30s minimum/60s safe fallback, and polls only while `sseConnected` is false and no fetch is updating.
-- `DB_PATH=data/kukar.db`
+- `DB_PATH=data/komodos.db`
 - `BOOTSTRAP_ADMIN_PASSWORD=Admin123!`
 
 ---
@@ -177,7 +177,7 @@ removed from the repo on purpose — don't re-add it until the deploy sprint is 
   migrations\002_ops_features.sql   ← applied
   migrations\003_geography.sql      ← applied (regions)
   migrations\004_special_areas.sql  ← applied (Geng/Risiko/Ekonomi)
-  data\kukar.db
+  data\komodos.db
 ```
 
 Note: **HTML templates are embedded** → editing `.html` requires `go build`. `web/static/*` is served from disk → restart or just refresh.
@@ -613,7 +613,7 @@ orphans repaired), `PRAGMA foreign_key_check` clean.
 | HTTP | `tests/smoke.py` (45) | every page renders, `/api/map` returns data |
 
 Run them with `python tests\run_all.py`. It runs `go test`, the JS polygon test, then
-the Python suites **against a throwaway copy of `data/kukar.db` on port 8099**, so the
+the Python suites **against a throwaway copy of `data/komodos.db` on port 8099**, so the
 dev server and the real data are never touched. Restarting the server between suites
 matters: the signup throttle is in-memory, so a suite that registers accounts would
 otherwise starve the next one and produce phantom `429`s.
@@ -742,7 +742,7 @@ data feed: `/peta/{slug}` reuses `/api/map` with the stored filters.
 - CSRF **is now** enforced on every POST via `authSvc.RequireCSRF` (router-wide) — new forms must include `<input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">`. Use `{{$.CSRFToken}}`, **not** `{{.CSRFToken}}`, inside `{{range}}` blocks (the dot is the loop item there).
 - **`/telegram/webhook` is the only CSRF-exempt path** (`csrfExemptPaths` in `internal/auth/csrf.go`). It authenticates itself with `X-Telegram-Bot-Api-Secret-Token`. Anything added to that map becomes reachable by a cross-site POST — keep it empty unless the endpoint really is machine-to-machine.
 - SQLite CHECK alterations are painful — prefer table rebuild in migration
-- Git repo exists (`master`); `backups/` holds db snapshots. Always back up `data\kukar.db` before a migration.
+- Git repo exists (`master`); `backups/` holds db snapshots. Always back up `data\komodos.db` before a migration.
 - `SESSION_SECRET` still `change-me-to-a-long-random-string` — set before any real deploy (dev fallback in `config.Load` keeps local runs working)
 - **`store.Slugify("")` returns `zone-<unix>`** (legacy zones fallback) — never call it on an empty string when deriving a slug from a name; pass the name instead, or you get a random slug and duplicate checks silently pass
 - Zones: overlap + holes supported; assign = **smallest area wins**
@@ -844,7 +844,7 @@ python tests\run_all.py             # go test + JS polygon + all HTTP suites
 go vet ./...
 ```
 
-`run_all.py` copies `data/kukar.db` to a temp file and serves it on port 8099, so it
+`run_all.py` copies `data/komodos.db` to a temp file and serves it on port 8099, so it
 never touches the dev server or the real data.
 
 ---
@@ -924,7 +924,7 @@ Rules: never inline a Go string into <script> (use jsVal / geoJSONJS).
        /daftar with registration_open=0 is a 200 page, not a redirect.
        Auth pages must not load Leaflet; hero image is lazy and ~150KB.
 Tests: python tests\run_all.py (isolated DB copy on :8099; also runs go test).
-Back up data\kukar.db before migrations.
+Back up data\komodos.db before migrations.
 ```
 
 ---

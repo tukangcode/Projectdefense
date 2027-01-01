@@ -64,7 +64,13 @@ func Migrate(db *sql.DB, migrationsDir string) error {
 
 	for _, name := range files {
 		var n int
-		if err := db.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE name = ?`, name).Scan(&n); err != nil {
+		query := `SELECT COUNT(*) FROM schema_migrations WHERE name = ?`
+		// An earlier distribution used a longer filename for the same region seed.
+		// Never reinsert regions an administrator deliberately removed.
+		if name == "013_regions.sql" || strings.HasPrefix(name, "013_regions_") {
+			query += ` OR name = '013_regions.sql' OR name GLOB '013_regions_*.sql'`
+		}
+		if err := db.QueryRow(query, name).Scan(&n); err != nil {
 			return err
 		}
 		if n > 0 {

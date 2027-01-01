@@ -1,5 +1,5 @@
 [Unit]
-Description=Kukar Civil Defense (KCD) — emergency map for Kutai Kartanegara
+Description=Komodos — community emergency map
 Documentation=https://github.com/tukangcode/Projectdefense
 After=network-online.target
 Wants=network-online.target
@@ -15,7 +15,7 @@ EnvironmentFile=/opt/kcd/.env
 Environment=APP_ENV=production
 Environment=TZ=Asia/Makassar
 
-ExecStart=/opt/kcd/kukar-defense-linux
+ExecStart=/opt/kcd/komodos-linux
 Restart=always
 RestartSec=3
 # Give SQLite time to finish a write before SIGKILL.

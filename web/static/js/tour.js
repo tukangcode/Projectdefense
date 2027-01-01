@@ -26,7 +26,7 @@
 
   var STEPS = {
     home: [
-      { sel: '.modern-hero-copy', title: 'Selamat datang', body: 'Pantau kejadian di Kutai Kartanegara: laporan warga diperiksa petugas sebelum dipublikasikan.' },
+      { sel: '.modern-hero-copy', title: 'Selamat datang', body: 'Pantau kejadian di sekitar Anda. Petugas memeriksa laporan warga sebelum publikasi.' },
       { sel: '.modern-map-card', title: 'Peta operasional', body: 'Pratinjau langsung peta kejadian. Klik untuk membuka peta penuh dengan filter wilayah dan kategori.' },
       { sel: '.modern-hero-side', title: 'Nilai kami', body: 'Harapan, ketangguhan, martabat, dan tanggung jawab — dasar setiap laporan yang kami terima.' },
       { sel: '.modern-recent', title: 'Laporan terbaru', body: 'Hanya data yang sudah diverifikasi petugas yang tampil di sini.' },

@@ -4,7 +4,7 @@
 > **Facts verified 2026-11-12** against Meta's developer docs (see §2, §3).
 > **Applies to:** Facebook, Instagram (and, by extension, X/TikTok/news links).
 
-The premise behind this sprint is right: most incident reports in Kutai Kartanegara
+The premise behind this sprint is right: many local incident reports
 surface on Facebook groups and Instagram first, and on this website second. The
 question is how to get them in. This document answers that honestly, including the
 parts where the answer is "you can't, and here is what to do instead".
@@ -44,8 +44,8 @@ sequence:
 | 2024-12-04 | **Instagram Basic Display API shut down** — no more reading a personal IG account's media |
 | 2026 | Only **Meta Content Library** remains for broad public-content access, and it is restricted to vetted academic / public-interest researchers |
 
-The practical consequence: the Facebook groups where Kukar incidents get posted
-("Info Seputar Kukar", "Lintas Tenggarong", the various kecamatan groups) are
+The practical consequence: the Facebook groups where residents share incident reports
+(including district and neighbourhood groups) are
 **unreachable by any API**. Anything claiming otherwise is scraping.
 
 ---
@@ -77,14 +77,14 @@ process", "only available with **business verification**", and "you may also nee
 additional contracts". Realistically weeks to months, and it is granted per-use-case.
 
 Worth pursuing **only if** the agency wants to systematically watch a fixed list of Pages
-(BPBD Kukar, Dishub, local news Pages). Not worth it for a pilot.
+(BPBD, Dishub, local news Pages). Not worth it for a pilot.
 
 ### 3.3 Instagram Graph API
 
 Requires an Instagram **Business or Creator** account linked to a Facebook Page. Then:
 
 - `ig_hashtag_search` — **max 30 unique hashtags per rolling 7 days** per account.
-  That is the whole budget. Enough for `#kukarku`, `#tenggarong`, `#banjirkukar` and
+  That is the whole budget. Enough for `#banjir`, `#kebakaran`, `#infowarga` and
   little else.
 - `recent_media` / `top_media` per hashtag.
 - Comments and mentions on **our own** media.

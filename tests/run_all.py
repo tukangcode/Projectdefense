@@ -1,12 +1,12 @@
 """Run every KCD test suite against an isolated copy of the database.
 
 Why a copy: the HTTP suites create and delete accounts, submit a report, and
-deliberately trip the signup throttle. Pointed at data/kukar.db that would leave
+deliberately trip the signup throttle. Pointed at data/komodos.db that would leave
 junk behind, and the throttle (5 signups/hour/IP, held in memory) would leak
 between suites and produce phantom failures.
 
 So each run:
-  1. copies data/kukar.db to a temp file
+  1. copies data/komodos.db to a temp file
   2. starts the server on its own port, pointed at the copy
   3. runs each suite, restarting the server between them to reset in-memory
      rate limiters
@@ -39,7 +39,7 @@ except AttributeError:
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 EXE = os.path.join(REPO, "komodos.exe")
-SRC_DB = os.path.join(REPO, "data", "kukar.db")
+SRC_DB = os.environ.get("KCD_DB", os.path.join(REPO, "data", "komodos.db"))
 
 TEST_PORT = os.environ.get("KCD_TEST_PORT", "8099")
 BASE = f"http://127.0.0.1:{TEST_PORT}"

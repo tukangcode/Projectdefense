@@ -16,7 +16,7 @@
     {{if .BodyHTML}}
     <div class="content-body mt-3">{{.BodyHTML}}</div>
     {{else}}
-    <p class="text-secondary">{{.AppName}} menyajikan laporan kejadian, peta lokasi, fasilitas, dan kontak darurat untuk masyarakat Kutai Kartanegara. Laporan warga diperiksa petugas sebelum dipublikasikan.</p>
+    <p class="text-secondary">{{.AppName}} menyajikan laporan kejadian, peta lokasi, fasilitas, dan kontak darurat untuk masyarakat. Laporan warga diperiksa petugas sebelum dipublikasikan.</p>
     {{end}}
     <section aria-labelledby="coverage-title"><h2 id="coverage-title" class="h5 fw-bold mt-4">Wilayah Cakupan</h2>
       <ul class="public-tag-list">{{range .Regions}}<li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{.}}</li>{{end}}</ul>

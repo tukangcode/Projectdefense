@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS site_pages (
     updated_by INTEGER
 );
 INSERT OR IGNORE INTO site_pages (slug, title, body_html) VALUES
-('about', 'Tentang', '<p>Platform pemantauan kondisi darurat untuk Kabupaten Kutai Kartanegara.</p>'),
+('about', 'Tentang', '<p>Pantau laporan kejadian, fasilitas publik, dan kontak darurat di wilayah Anda.</p>'),
 ('donasi', 'Donasi', '<p>Informasi saluran donasi resmi akan ditampilkan di sini. Hubungi admin untuk memperbarui halaman ini.</p>');
 
 -- rebuild reports: add berlangsung status, expires_at, zone_id
@@ -102,7 +102,7 @@ CREATE INDEX IF NOT EXISTS idx_reports_zone_id ON reports(zone_id);
 UPDATE categories SET default_ttl_hours = 24 WHERE slug = 'mati-listrik' AND default_ttl_hours IS NULL;
 UPDATE categories SET default_ttl_hours = 48 WHERE slug = 'gangguan-air' AND default_ttl_hours IS NULL;
 
--- seed example zones (simple rectangles around Tenggarong / broader Kukar) — editable in admin
+-- seed example zones (simple rectangles around the default map center) — editable in admin
 INSERT OR IGNORE INTO zones (id, name, slug, color, geojson, sort_order) VALUES
 (1, 'Inti (Core)', 'inti', '#dc3545',
  '{"type":"Feature","properties":{"name":"Inti"},"geometry":{"type":"Polygon","coordinates":[[[116.95,-0.35],[117.05,-0.35],[117.05,-0.48],[116.95,-0.48],[116.95,-0.35]]]}}',

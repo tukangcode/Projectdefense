@@ -6,7 +6,7 @@ gates) only exist at that level. Go unit tests cover the pure functions.
 
 Environment:
     KCD_BASE   base URL of the running server   (default http://127.0.0.1:8080)
-    KCD_DB     sqlite file to inspect           (default ../data/kukar.db)
+    KCD_DB     sqlite file to inspect           (default ../data/komodos.db)
 
 Run everything through tests/run_all.py. It starts the server on its own port
 against a throwaway copy of the database, so these suites never touch your dev
@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 BASE = os.environ.get("KCD_BASE", "http://127.0.0.1:8080").rstrip("/")
-DB = os.environ.get("KCD_DB", os.path.join(REPO, "data", "kukar.db"))
+DB = os.environ.get("KCD_DB", os.path.join(REPO, "data", "komodos.db"))
 
 _fails = 0
 _checks = 0

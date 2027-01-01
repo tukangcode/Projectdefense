@@ -1,4 +1,4 @@
-Komodos — Civil Defense (Pertahanan Sipil) Edisi Kutai Kartanegara
+Komodos — Civil Defense (Pertahanan Sipil)
 =====================================================================
 
 Masih dalam pengerjaan. Sebuah sistem pertahanan sipil berbasis crowdsourcing —
@@ -56,8 +56,8 @@ KENAPA INI PENTING
 ------------------
 Sistem pertahanan sipil modern tidak dibangun oleh satu lembaga saja —
 ia dibangun oleh jaringan. Komodos ingin jadi infrastruktur informasi
-tersebut untuk Kutai Kartanegara: transparan, tervalidasi, dan dimiliki
+tersebut untuk masyarakat: transparan, tervalidasi, dan dimiliki
 bersama.
 
-KCD — Kukar Civil Defense.
+KCD — Komodos Civil Defense.
 Pantau, laporkan, lindungi.

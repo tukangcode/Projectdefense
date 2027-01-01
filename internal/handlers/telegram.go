@@ -823,7 +823,7 @@ func (a *App) telegramCommand(r *http.Request, msg *telegram.Message) bool {
 	switch cmd {
 	case "/about":
 		return a.telegramReply(r, msg.Chat.ID,
-			"Komodos — peta laporan warga untuk Kutai Kartanegara.\n\n"+
+			"Komodos — peta laporan warga dan informasi darurat.\n\n"+
 				"Bot ini menerima laporan kejadian. Laporan tampil di peta setelah pengirim "+
 				"mengetik ulang frasa Latin yang ditampilkan. Petugas tetap bisa menurunkan laporan.\n\n"+
 				"Ketik /lapor untuk membuat laporan, /status untuk melihat antrean, "+
