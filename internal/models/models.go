@@ -154,6 +154,7 @@ type Category struct {
 }
 
 type Report struct {
+	Priority          int      `json:"priority"`
 	Revision          int64    `json:"-"`
 	ID                int64    `json:"id"`
 	Title             string   `json:"title"`

@@ -71,8 +71,8 @@ func TestPendingExpiryAndModerationConflict(t *testing.T) {
 		t.Fatalf("approval: %v %+v", err, fresh)
 	}
 	for _, err := range []error{
-		s.ApproveReport(ctx, &stale, ""), s.RejectReport(ctx, stale.ID, stale.Revision),
-		s.RejectReport(ctx, fresh.ID, fresh.Revision), s.DeleteReport(ctx, stale.ID, stale.Revision),
+		s.ApproveReport(ctx, &stale, ""), s.RejectReport(ctx, stale.ID, stale.Revision, ""),
+		s.RejectReport(ctx, fresh.ID, fresh.Revision, ""), s.DeleteReport(ctx, stale.ID, stale.Revision),
 		s.UpdateReport(ctx, &stale),
 	} {
 		if !errors.Is(err, sql.ErrNoRows) {

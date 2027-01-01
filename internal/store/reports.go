@@ -11,7 +11,7 @@ import (
 )
 
 const reportSelectCols = `
-	r.id, r.revision, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
+	r.id, r.revision, r.priority, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
 	COALESCE(r.location_name,''), r.latitude, r.longitude, r.region, r.incident_time,
 	COALESCE(r.source,''), COALESCE(r.photo_path,''), COALESCE(r.reference_links,'[]'),
 	COALESCE(r.image_links,'[]'), r.status, COALESCE(r.expires_at,''), r.radius_miles, r.zone_id,
@@ -91,7 +91,7 @@ func scanReportRow(sc scannable) (*models.Report, error) {
 	var lat, lng sql.NullFloat64
 	var createdBy, zoneID, tgChat, tgMsg sql.NullInt64
 	var radius sql.NullFloat64
-	if err := sc.Scan(&r.ID, &r.Revision, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
+	if err := sc.Scan(&r.ID, &r.Revision, &r.Priority, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
 		&r.Description, &r.LocationName, &lat, &lng, &r.Region, &r.IncidentTime,
 		&r.Source, &r.PhotoPath, &r.ReferenceLinks, &r.ImageLinks, &r.Status, &r.ExpiresAt, &radius, &zoneID,
 		&createdBy, &r.CreatedAt, &r.UpdatedAt,
@@ -204,7 +204,7 @@ func (s *Store) GetPublicReport(ctx context.Context, id int64) (*models.Report, 
 
 func (s *Store) getReport(ctx context.Context, id int64, public bool) (*models.Report, error) {
 	q := `
-		SELECT r.id, r.revision, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
+		SELECT r.id, r.revision, r.priority, r.title, r.category_id, c.name, c.color, c.icon, COALESCE(r.description,''),
 		       COALESCE(r.location_name,''), r.latitude, r.longitude, r.region, r.incident_time,
 		       COALESCE(r.source,''), COALESCE(r.photo_path,''), COALESCE(r.reference_links,'[]'),
 		       COALESCE(r.image_links,'[]'), r.status, COALESCE(r.expires_at,''), r.radius_miles, r.zone_id,
@@ -225,7 +225,7 @@ func (s *Store) getReport(ctx context.Context, id int64, public bool) (*models.R
 	var lat, lng, radius sql.NullFloat64
 	var createdBy, zoneID, tgChat, tgMsg sql.NullInt64
 	var reporterName, reporterContact, moderationNote string
-	err := row.Scan(&r.ID, &r.Revision, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
+	err := row.Scan(&r.ID, &r.Revision, &r.Priority, &r.Title, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.CategoryIcon,
 		&r.Description, &r.LocationName, &lat, &lng, &r.Region, &r.IncidentTime,
 		&r.Source, &r.PhotoPath, &r.ReferenceLinks, &r.ImageLinks, &r.Status, &r.ExpiresAt, &radius, &zoneID,
 		&createdBy, &r.Creator, &r.ZoneName, &r.CreatedAt, &r.UpdatedAt,
@@ -300,14 +300,14 @@ func (s *Store) CreateReport(ctx context.Context, r *models.Report) (int64, erro
 		INSERT INTO reports (title, category_id, description, location_name, latitude, longitude,
 			region, incident_time, source, photo_path, reference_links, image_links, status,
 			expires_at, radius_miles, zone_id, created_by, reporter_name, reporter_contact, moderation_note,
-			telegram_chat_id, telegram_message_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			telegram_chat_id, telegram_message_id, priority)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		r.Title, r.CategoryID, r.Description, r.LocationName, r.Latitude, r.Longitude,
 		r.Region, r.IncidentTime, r.Source, nullEmpty(r.PhotoPath), nullEmpty(r.ReferenceLinks),
 		nullEmpty(r.ImageLinks), r.Status, nullEmpty(r.ExpiresAt), nullFloatPtr(r.RadiusMiles),
 		nullIntPtr(r.ZoneID), r.CreatedBy,
 		nullEmpty(r.ReporterName), nullEmpty(r.ReporterContact), nullEmpty(r.ModerationNote),
-		nullIntPtr(r.TelegramChatID), nullIntPtr(r.TelegramMessageID))
+		nullIntPtr(r.TelegramChatID), nullIntPtr(r.TelegramMessageID), r.Priority)
 	if err != nil {
 		return 0, err
 	}
@@ -316,12 +316,12 @@ func (s *Store) CreateReport(ctx context.Context, r *models.Report) (int64, erro
 
 func (s *Store) UpdateReport(ctx context.Context, r *models.Report) error {
 	res, err := s.DB.ExecContext(ctx, `
-		UPDATE reports SET revision=revision+1, title=?, category_id=?, description=?, location_name=?, latitude=?, longitude=?,
+		UPDATE reports SET revision=revision+1, priority=?, title=?, category_id=?, description=?, location_name=?, latitude=?, longitude=?,
 			region=?, incident_time=?, source=?, photo_path=?, reference_links=?, image_links=?,
 			status=?, expires_at=?, radius_miles=?, zone_id=?, updated_at=datetime('now'),
 			reporter_name=?, reporter_contact=?, moderation_note=?
 		WHERE id=? AND revision=?`,
-		r.Title, r.CategoryID, r.Description, r.LocationName, r.Latitude, r.Longitude,
+		r.Priority, r.Title, r.CategoryID, r.Description, r.LocationName, r.Latitude, r.Longitude,
 		r.Region, r.IncidentTime, r.Source, nullEmpty(r.PhotoPath), nullEmpty(r.ReferenceLinks),
 		nullEmpty(r.ImageLinks), r.Status, nullEmpty(r.ExpiresAt), nullFloatPtr(r.RadiusMiles), nullIntPtr(r.ZoneID),
 		nullEmpty(r.ReporterName), nullEmpty(r.ReporterContact), nullEmpty(r.ModerationNote), r.ID, r.Revision)
@@ -372,9 +372,25 @@ func (s *Store) ApproveReport(ctx context.Context, r *models.Report, note string
 	return err
 }
 
-func (s *Store) RejectReport(ctx context.Context, id, revision int64) error {
-	return reportWriteResult(s.DB.ExecContext(ctx, `
-		DELETE FROM reports WHERE id=? AND revision=? AND status='belum_diverifikasi'`, id, revision))
+func (s *Store) RejectReport(ctx context.Context, id, revision int64, reason string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO incident_events(ticket,receipt_user,receipt_title,kind,status,message)
+		SELECT id,created_by,title,'rejected','ditolak',? FROM reports
+		WHERE id=? AND revision=? AND status='belum_diverifikasi' AND created_by IS NOT NULL`,
+		reason, id, revision)
+	if err != nil {
+		return err
+	}
+	if err := reportWriteResult(tx.ExecContext(ctx, `
+		DELETE FROM reports WHERE id=? AND revision=? AND status='belum_diverifikasi'`, id, revision)); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // PendingReportCount returns how many citizen reports await moderation.

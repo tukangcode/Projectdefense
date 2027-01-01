@@ -74,6 +74,11 @@ func (a *App) AdminReportForm(w http.ResponseWriter, r *http.Request) {
 		d["Title"] = "Edit Laporan"
 		d["IsEdit"] = true
 		d["Report"] = rep
+		d["Events"], err = a.Store.Timeline(r.Context(), id, true)
+		if err != nil {
+			http.Error(w, "Riwayat tidak tersedia.", 500)
+			return
+		}
 		d["ReferenceLinkFields"] = linkFormValues(rep.ReferenceLinks, 3)
 		d["ImageLinkFields"] = linkFormValues(rep.ImageLinks, 3)
 	} else {
@@ -299,6 +304,16 @@ func (a *App) AdminReportSave(w http.ResponseWriter, r *http.Request) {
 		Latitude: &lat, Longitude: &lng, Region: region, IncidentTime: itime, Source: source,
 		PhotoPath: photoPath, ReferenceLinks: string(refJSON), ImageLinks: string(imgJSON),
 		Status: status, ExpiresAt: expiresAt, RadiusMiles: radius, ZoneID: zPtr, CreatedBy: &uid,
+	}
+	if old != nil {
+		rep.Priority = old.Priority
+	}
+	if raw := r.FormValue("priority"); raw != "" {
+		if raw == "1" || raw == "2" {
+			rep.Priority = int(atoi64(raw))
+		} else {
+			rep.Priority = 0
+		}
 	}
 	// Citizen metadata is not editable from the admin form — keep what's stored.
 	if old != nil {

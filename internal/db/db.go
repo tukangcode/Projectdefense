@@ -116,6 +116,17 @@ func migrationAllows(stmt string, err error) bool {
 }
 
 func splitSQL(sqlText string) []string {
+	// Trigger bodies contain semicolons. Only explicitly marked files use block delimiters.
+	const marker = "-- kcd:statement"
+	if strings.HasPrefix(sqlText, marker) {
+		var blocks []string
+		for _, part := range strings.Split(sqlText, marker) {
+			if stmt := strings.TrimSpace(part); stmt != "" {
+				blocks = append(blocks, stmt)
+			}
+		}
+		return blocks
+	}
 	parts := strings.Split(sqlText, ";")
 	out := make([]string, 0, len(parts))
 	for _, p := range parts {

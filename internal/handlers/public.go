@@ -20,6 +20,11 @@ func (a *App) ReportDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	d := a.base(r, rep.Title)
 	d["Report"] = rep
+	d["Events"], err = a.Store.Timeline(r.Context(), id, false)
+	if err != nil {
+		http.Error(w, "Riwayat tidak tersedia.", 500)
+		return
+	}
 	a.render(w, "page_report.html", d)
 }
 

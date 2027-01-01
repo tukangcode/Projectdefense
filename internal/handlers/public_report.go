@@ -242,7 +242,12 @@ func (a *App) AdminReportReject(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 		return
 	}
-	if rep.Revision != atoi64(r.FormValue("revision")) || a.Store.RejectReport(r.Context(), id, rep.Revision) != nil {
+	reason := strings.TrimSpace(r.FormValue("reason"))
+	if reason == "" {
+		reason = "Informasi belum dapat diverifikasi. Silakan kirim ulang dengan rincian yang lengkap."
+	}
+	if len([]rune(reason)) > 500 || rep.Revision != atoi64(r.FormValue("revision")) ||
+		a.Store.RejectReport(r.Context(), id, rep.Revision, reason) != nil {
 		a.Auth.SetFlash(r, "error", "Gagal menolak. Muat ulang dan periksa status laporan.")
 		http.Redirect(w, r, "/admin/reports", http.StatusSeeOther)
 		return
@@ -252,6 +257,6 @@ func (a *App) AdminReportReject(w http.ResponseWriter, r *http.Request) {
 	}
 	uid := a.Auth.UserID(r)
 	a.Store.LogAudit(r.Context(), &uid, "REJECT", "reports", &id, rep.Title, "", a.clientIP(r), r.UserAgent())
-	a.Auth.SetFlash(r, "success", "Laporan ditolak dan dihapus.")
+	a.Auth.SetFlash(r, "success", "Laporan ditolak. Alasan tersimpan untuk pelapor.")
 	http.Redirect(w, r, "/admin/reports?status=belum_diverifikasi", http.StatusSeeOther)
 }
