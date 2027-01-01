@@ -59,4 +59,4 @@ Remove-Item 'kukar-defense-linux' -Force
 
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 2)
 Write-Host "==> done: $zip ($size MB)"
-Write-Host "    scp $zip root@vps:/tmp/ && ssh root@vps 'cd /tmp && unzip -o $([IO.Path]::GetFileName($zip)) -d kcd && cd kcd && sudo ./deploy/install.sh'"
+Write-Host "    scp $zip root@vps:/tmp/ && ssh root@vps 'cd /tmp && unzip -o $([IO.Path]::GetFileName($zip)) -d kcd && cd kcd && sudo bash deploy/install.sh'"

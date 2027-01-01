@@ -2,11 +2,11 @@
 # Install / upgrade Kukar Civil Defense on a Debian/Ubuntu VPS (2C/2GB).
 #
 # Usage (on the VPS, from the unpacked release directory):
-#   sudo ./install.sh
+#   sudo bash deploy/install.sh
 #
-# Expects this layout next to the script:
+# Expects this layout at the release root:
 #   kukar-defense-linux   (cross-compiled static binary)
-#   migrations/           (001..011 sql)
+#   migrations/           (001..018 sql)
 #   web/static/           (css + js, served from disk)
 #   deploy/.env.example   (template; copied to /opt/kcd/.env on first install)
 set -euo pipefail
@@ -14,19 +14,29 @@ set -euo pipefail
 APP_DIR=/opt/kcd
 APP_USER=kcd
 BIN=kukar-defense-linux
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ $EUID -ne 0 ]]; then
-  echo "jalankan sebagai root: sudo ./install.sh" >&2
+  echo "jalankan sebagai root: sudo bash deploy/install.sh" >&2
   exit 1
 fi
+
+for required in "$BIN" migrations web/static deploy/kukar-defense.service deploy/.env.example; do
+  [[ -e "$SRC_DIR/$required" ]] || { echo "Berkas rilis tidak lengkap: $required" >&2; exit 1; }
+done
 
 echo "==> membuat user sistem $APP_USER"
 id -u "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
 
 echo "==> menyiapkan $APP_DIR"
 mkdir -p "$APP_DIR"/{data/uploads,migrations,web/static,backups}
-install -m 0755 "$SRC_DIR/$BIN" "$APP_DIR/kukar-defense-linux"
+if [[ -f "$APP_DIR/data/kukar.db" ]]; then
+  echo "==> backup SQLite sebelum pembaruan"
+  backup="$APP_DIR/backups/kukar.db.bak-$(date +%Y%m%d-%H%M%S)"
+  (umask 077; sqlite3 "$APP_DIR/data/kukar.db" ".timeout 10000" ".backup '$backup'")
+fi
+install -m 0755 "$SRC_DIR/$BIN" "$APP_DIR/$BIN.new"
+mv -f "$APP_DIR/$BIN.new" "$APP_DIR/$BIN"
 cp -r "$SRC_DIR/migrations/." "$APP_DIR/migrations/"
 cp -r "$SRC_DIR/web/static/." "$APP_DIR/web/static/"
 
@@ -35,15 +45,11 @@ if [[ ! -f "$APP_DIR/.env" ]]; then
   install -m 0600 "$SRC_DIR/deploy/.env.example" "$APP_DIR/.env"
   SECRET="$(head -c 48 /dev/urandom | base64 | tr -d '\n=+/')"
   sed -i "s|^SESSION_SECRET=.*|SESSION_SECRET=$SECRET|" "$APP_DIR/.env"
-  echo "    SESSION_SECRET dibuat otomatis."
-  echo "    PENTING: ganti BOOTSTRAP_ADMIN_PASSWORD di $APP_DIR/.env sebelum start pertama."
+  ADMIN_PASS="$(od -An -N24 -tx1 /dev/urandom | tr -d '[:space:]')"
+  sed -i "s|^BOOTSTRAP_ADMIN_PASSWORD=.*|BOOTSTRAP_ADMIN_PASSWORD=$ADMIN_PASS|" "$APP_DIR/.env"
+  echo "    SESSION_SECRET dan password admin acak dibuat di $APP_DIR/.env."
 else
-  echo "==> .env sudah ada — dibiarkan (backup di $APP_DIR/backups)"
-fi
-
-echo "==> backup database lama (jika ada)"
-if [[ -f "$APP_DIR/data/kukar.db" ]]; then
-  cp "$APP_DIR/data/kukar.db" "$APP_DIR/backups/kukar.db.bak-$(date +%Y%m%d-%H%M%S)"
+  echo "==> .env sudah ada — dipertahankan"
 fi
 
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"

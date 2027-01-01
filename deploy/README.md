@@ -5,6 +5,10 @@ Target: Debian 12 / Ubuntu 22.04+, **no Docker**, single Go binary + SQLite
 
 ## 1. Build the release pack (on Windows)
 
+Use Go as specified in go.mod. Python 3 and npm prepare the local UI once.
+Alternatively unpack the CI artifact `komodos-ui` directly into `web/static/vendor/` before building.
+On the VPS install `sqlite3` for backups on upgrade and `curl` for the health check.
+
 ```powershell
 .\deploy\build-linux.ps1 -Version 0.4.0
 ```
@@ -12,11 +16,11 @@ Target: Debian 12 / Ubuntu 22.04+, **no Docker**, single Go binary + SQLite
 Produces `dist\kcd-linux-amd64-0.4.0.zip` containing:
 
 ```
-komodos-linux        # static binary, CGO off
-migrations/                # 001..011 (run automatically at startup)
+kukar-defense-linux        # static binary, CGO off
+migrations/                # 001..018 (run automatically at startup)
 web/static/                # css + js (served from disk, not embedded)
 deploy/install.sh
-deploy/komodos.service
+deploy/kukar-defense.service
 deploy/Caddyfile
 deploy/.env.example
 deploy/README.md
@@ -31,21 +35,21 @@ ARM VPS: `.\deploy\build-linux.ps1 -Arch arm64`.
 scp dist/kcd-linux-amd64-0.4.0.zip root@VPS:/tmp/
 ssh root@VPS
 cd /tmp && unzip -o kcd-linux-amd64-0.4.0.zip -d kcd && cd kcd
-sudo ./deploy/install.sh
+sudo bash deploy/install.sh
 ```
 
 `install.sh` does:
 
 1. creates the system user `kcd`
 2. lays out `/opt/kcd` (`data/uploads`, `migrations`, `web/static`, `backups`)
-3. copies `.env.example` → `/opt/kcd/.env` **and generates a random `SESSION_SECRET`**
-4. backs up any existing `data/kukar.db` into `backups/`
-5. installs + enables + starts `komodos.service`
+3. backs up an existing default database via SQLite's backup API before replacing files
+4. creates a new `/opt/kcd/.env` with a random session secret and administrator password on first install
+5. installs, enables and starts `kukar-defense.service`
 6. probes `http://127.0.0.1:8080/healthz`
 
-**Before the first start**, edit `/opt/kcd/.env` and change
-`BOOTSTRAP_ADMIN_PASSWORD` — otherwise the admin account is created with the
-default password.
+Read the initial password locally from the protected environment file and change it
+after signing in. An upgrade preserves existing credentials. Back up custom DB paths
+separately. Confirm APP_URL and the contact directory before making the site public.
 
 ## 3. TLS + SSE (Caddy)
 
@@ -72,13 +76,13 @@ location /api/events {
 ## 4. Operations
 
 ```bash
-systemctl status komodos
-journalctl -u komodos -f          # logs
+systemctl status kukar-defense
+journalctl -u kukar-defense -f          # logs
 curl -s localhost:8080/healthz          # {"status":"ok",...}
 curl -N https://DOMAIN/api/events       # SSE smoke test (Ctrl-C to stop)
 ```
 
-Backups (SQLite is a single file — stop-free copy is safe with WAL):
+Use the SQLite backup API to include committed WAL changes while the server runs.
 
 ```bash
 sqlite3 /opt/kcd/data/kukar.db ".backup '/opt/kcd/backups/kukar-$(date +%F).db'"
@@ -97,7 +101,7 @@ Suggested cron (02:30 daily, keep 14 days):
 .\deploy\build-linux.ps1 -Version 0.4.1
 # on the VPS
 cd /tmp && unzip -o kcd-linux-amd64-0.4.1.zip -d kcd-new && cd kcd-new
-sudo ./deploy/install.sh      # keeps .env, backs up the db, restarts
+sudo bash deploy/install.sh      # keeps .env, backs up the db, restarts
 ```
 
 ## Checklist before going live

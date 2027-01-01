@@ -10,8 +10,8 @@ PACKAGES = {
     "bootstrap": "5.3.2",
     "bootstrap-icons": "1.11.1",
     "leaflet": "1.9.4",
-    "@fontsource/host-grotesk": "5",
-    "@fontsource/jetbrains-mono": "5",
+    "@fontsource/host-grotesk": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
 }
 
 

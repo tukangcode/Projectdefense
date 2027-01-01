@@ -731,7 +731,7 @@ data feed: `/peta/{slug}` reuses `/api/map` with the stored filters.
 
 ## 9. Known quirks / watchouts
 
-- Map default `event_window=1y`
+- Map default `event_window=24h`
 - **Map counts:** 28 reports in DB, 21 on the map by default (7 `selesai` hidden) — use `show_completed=1` to see all
 - SSE is primary; fallback uses `MAP_POLL_SECONDS` and only runs while SSE is disconnected. Connection state is boolean, never derived from localized DOM text.
 - Simulate deletes prior `source=SIMULASI` reports and `description LIKE 'SIM:%'` facilities

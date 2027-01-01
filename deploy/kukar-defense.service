@@ -1,6 +1,6 @@
 [Unit]
 Description=Kukar Civil Defense (KCD) — emergency map for Kutai Kartanegara
-Documentation=https://github.com/kukar/civil-defense
+Documentation=https://github.com/tukangcode/Projectdefense
 After=network-online.target
 Wants=network-online.target
 
@@ -13,6 +13,7 @@ WorkingDirectory=/opt/kcd
 # Secrets live in this file (0600, owned by kcd). Never commit it.
 EnvironmentFile=/opt/kcd/.env
 Environment=APP_ENV=production
+Environment=TZ=Asia/Makassar
 
 ExecStart=/opt/kcd/kukar-defense-linux
 Restart=always

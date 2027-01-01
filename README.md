@@ -7,9 +7,29 @@ Emergency map for Kutai Kartanegara — LiveuMap-style.
 - **Tiles:** OSM + Esri satellite (no API key)
 - **Legacy PHP interim:** legacy web root (patched; keep until cutover)
 - **VPS target:** 2 CPU / 2GB RAM / 22GB SSD
-- **Design pass:** **complete** — Modern public/admin UI, map reliability, special areas, and Part 9 final QA done; `/lapor` postponed
+- **Design pass:** **complete** — Modern public/admin UI, map reliability, special areas, and Part 9 final QA done
+
+## Stability and data integrity (v0.5 branch)
+
+- The public map and home preview default to 24 hours. Use the time filter for older incidents. Thematic presets keep their chosen window. Facility pins respect the selected region.
+- Trusted Telegram submissions publish immediately on confirmation. The web form requires approval. A region is never guessed from a missing boundary. Add authoritative polygons in `/admin/regions`. A citizen's optional region is used only when the pin has no match.
+- Reload open admin forms after upgrading. Each edit, approval, rejection and delete now requires the displayed `revision`. Only the first matching write succeeds. A conflict leaves the saved report and photo intact.
+- Category expiry is measured from the incident time. Approval keeps any manual expiry. Incidents already past expiry move to the archive on approval without sending a live alert. Auto-expiry only touches verified or ongoing reports. Review previously archived entries manually because their past moderation decisions cannot be inferred.
+- `/api/hazards` reports the state of each feed in `meta.feeds`. Pending, disabled, failed and overdue updates are distinct from an empty result. Weather observations at least one hour old are marked stale. Observation times are in WITA.
+- Back up the database before upgrading. Migration 017 adds report revisions. Migration 018 corrects matching legacy contacts and deactivates the old unconfirmed BPBD and PDAM entries for review in `/admin/contacts`. Custom numbers are preserved. Verify contacts before public launch.
+
+Contact references checked 2027-01-01: [Damkarmatan Kukar](https://damkarmatan.kukarkab.go.id/index.php/faq/),
+[RSUD A.M. Parikesit, general telephone](https://rsamp.kukarkab.go.id/informasi/kontak-kami),
+[Polri](https://eppid.polri.go.id/news/detail/4812), [PLN](https://cos.pln.co.id/wbs/laporan_non_wbs).
 
 ## Quick start (Windows)
+
+For local UI assets, use Python 3 and Node.js with npm to run `python scripts/vendor_assets.py`
+once before starting the server. Alternatively extract the `komodos-ui` artifact from
+GitHub Actions into `web/static/vendor/` so `versions.json` sits directly inside it.
+Restart the server after staging. Source checkouts without the bundle retain the CDN fallback.
+The Linux packager includes the local bundle. Basemap tiles and external feeds still need internet.
+
 
 ```powershell
 copy .env.example .env   # edit secrets/passwords before first start
@@ -19,7 +39,7 @@ go build -o komodos.exe ./cmd/server
 
 - Home: http://127.0.0.1:8080/
 - Map: http://127.0.0.1:8080/map
-- Login (staff + citizens): http://127.0.0.1:8080/masuk → `admin` / `Admin123!`
+- Login (staff + citizens): http://127.0.0.1:8080/masuk → use the bootstrap credentials from your local `.env`
 - Register a citizen account: http://127.0.0.1:8080/daftar
 - Report an incident (login required): http://127.0.0.1:8080/lapor
 - Telegram ops: http://127.0.0.1:8080/admin/telegram (needs `TELEGRAM_BOT_TOKEN` +
@@ -64,6 +84,11 @@ Active UI/UX implementation plan: **`plan.md`** (Taste-adapted workflow; Parts 0
 Social/FB/IG ingestion design: **`SOCIAL-STRATEGY.md`**.
 
 ## Tests
+
+CI runs Go tests, checks every browser script, runs the polygon suite, builds the server,
+prepares the UI and runs `python tests/clean_install.py` against a temporary database.
+The clean-install smoke test needs the local UI bundle and a binary named `komodos.exe`.
+The older fixture-dependent suites below require a populated development database.
 
 ```powershell
 go build -o komodos.exe ./cmd/server
