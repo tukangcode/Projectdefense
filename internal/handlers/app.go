@@ -19,6 +19,7 @@ import (
 )
 
 type App struct {
+	PushKey string
 	Cfg    config.Config
 	Store  *store.Store
 	Auth   *auth.Service

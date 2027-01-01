@@ -98,6 +98,9 @@ func (s *Service) EstablishSession(r *http.Request, userID int64, username, role
 }
 
 func (s *Service) Logout(r *http.Request) {
+	if endpoint := s.Sessions.GetString(r.Context(), "push_endpoint"); endpoint != "" {
+		_, _ = s.Store.DB.ExecContext(r.Context(), "DELETE FROM push_devices WHERE user_id=? AND endpoint=?", s.UserID(r), endpoint)
+	}
 	_ = s.Sessions.Destroy(r.Context())
 }
 

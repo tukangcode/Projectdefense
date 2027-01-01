@@ -66,7 +66,7 @@ if __name__ == "__main__":
         db = Path(work) / "test.db"
         password = secrets.token_hex(18)
         env = dict(os.environ, DB_PATH=str(db), UPLOAD_DIR=work, BASE_PATH="",
-                   APP_ENV="development", HTTP_ADDR=ADDR, HAZARDS_ENABLED="false",
+                   APP_ENV="development", WEB_PUSH_CONTACT="mailto:ops@example.org", HTTP_ADDR=ADDR, HAZARDS_ENABLED="false",
                    TELEGRAM_BOT_TOKEN="", TELEGRAM_WEBHOOK_SECRET="", TELEGRAM_BROADCAST_CHAT="",
                    BOOTSTRAP_ADMIN_USER="fixture", BOOTSTRAP_ADMIN_PASSWORD=password,
                    SESSION_SECRET=secrets.token_hex(32))

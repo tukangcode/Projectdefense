@@ -62,3 +62,4 @@ __pycache__/
 vendor/
 coverage.out
 *.test
+*.vapid

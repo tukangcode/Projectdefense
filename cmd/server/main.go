@@ -24,6 +24,7 @@ import (
 	"civil-defense/internal/db"
 	"civil-defense/internal/feeds"
 	"civil-defense/internal/handlers"
+	"civil-defense/internal/push"
 	"civil-defense/internal/realtime"
 	"civil-defense/internal/store"
 	"civil-defense/internal/telegram"
@@ -88,6 +89,15 @@ func main() {
 		Register:      auth.NewLoginLimiter(5, time.Hour, time.Hour),
 		Telegram:      telegram.New(cfg.TelegramBotToken),
 		TelegramChats: auth.NewLoginLimiter(10, time.Hour, time.Hour)}
+	if contact := strings.TrimSpace(os.Getenv("WEB_PUSH_CONTACT")); contact != "" {
+		sender, err := push.Open(cfg.DBPath+".vapid", contact)
+		if err != nil {
+			log.Printf("Web Push disabled: %v", err)
+		} else {
+			app.PushKey = sender.Public
+			go sender.Run(runCtx, sqlDB)
+		}
+	}
 	if cfg.TelegramAPIBase != "" {
 		telegram.APIBase = cfg.TelegramAPIBase
 	}
@@ -188,6 +198,10 @@ func main() {
 			}
 		}
 
+	r.Get("/komodos-sw.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		http.ServeFile(w, r, "web/static/js/komodos-sw.js")
+	})
 	r.Get("/healthz", app.Healthz)
 	r.Get("/", app.Home)
 	r.Get("/map", app.MapPage)
@@ -237,6 +251,7 @@ func main() {
 		pr.Post("/notifikasi/pengaturan", app.AlertPreferences)
 		pr.Post("/notifikasi/baca", app.ReadAlert)
 		pr.Get("/api/notifikasi", app.AlertCount)
+		pr.Post("/api/notifikasi/perangkat", app.PushDevice)
 		pr.Get("/profil", app.ProfileGet)
 		pr.Post("/profil", app.ProfileSave)
 		pr.Post("/profil/avatar", app.ProfileAvatar)

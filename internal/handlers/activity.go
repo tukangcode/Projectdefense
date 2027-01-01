@@ -126,6 +126,8 @@ func (a *App) Notifications(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := a.base(r, "Notifikasi")
+	d["PushKey"] = a.PushKey
+	d["PushActive"] = a.Auth.Sessions.GetString(ctx, "push_endpoint") != ""
 	d["Prefs"], d["Categories"], d["Unread"] = prefs, cats, count
 	paginate(d, "/notifikasi", page, list, "")
 	a.render(w, "inbox.html", d)

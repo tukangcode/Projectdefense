@@ -83,6 +83,14 @@
 
 {{define "inbox.html"}}
 {{template "activity_header" .}}
+{{if .PushKey}}
+<section class="activity-panel" id="push-settings" data-key="{{.PushKey}}" data-enabled="{{if .PushActive}}yes{{else}}no{{end}}" data-token="{{.CSRFToken}}">
+  <h2 class="h6 fw-bold">Pemberitahuan perangkat</h2>
+  <p class="small">Tampilkan pengingat tanpa isi laporan di layar kunci. Keluar akun akan mematikannya di perangkat ini.</p>
+  <button class="btn btn-outline-primary" type="button" id="push-toggle" hidden></button>
+  <span class="small" role="status" id="push-result"></span>
+</section>
+{{end}}
 <details class="activity-panel" id="pengaturan" {{if not .Items}}open{{end}}>
   <summary class="fw-bold">Atur langganan kejadian</summary>
   <p class="small mt-2">Kabar tentang laporan Anda selalu masuk langsung. Filter ini berlaku untuk laporan publik lainnya.</p>
