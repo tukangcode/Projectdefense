@@ -195,7 +195,7 @@ func (a *App) Healthz(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"ok": true, "app": a.Cfg.AppName, "env": a.Cfg.AppEnv,
-		"poll_s": a.Cfg.MapPollSeconds, "version": "0.3.0", "map_version": ver, "realtime": "sse",
+		"poll_s": a.Cfg.MapPollSeconds, "version": "0.6.0", "map_version": ver, "realtime": "sse",
 	})
 }
 

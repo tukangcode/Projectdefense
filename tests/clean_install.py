@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ADDR = "127.0.0.1:18097"
 os.environ["KCD_BASE"] = "http://" + ADDR
 from _common import csrf, get, login, post, session
+from activity_http import exercise_activity
 
 
 def check_server(db, password):
@@ -54,6 +55,7 @@ def check_server(db, password):
             row = conn.execute("SELECT status,revision,expires_at FROM reports WHERE id=?", (report,)).fetchone()
             assert row and row[:2] == ("diverifikasi", 2) and row[2], (action, row)
         assert get(browser, f"/report/{report}")[0] == 200
+        exercise_activity(conn, admin)
     finally:
         conn.close()
     print("Clean install, local assets, HTTP routes, approval and stale submissions passed")

@@ -23,7 +23,8 @@
 
   {{if .Submitted}}
   <div class="alert alert-success" role="status">
-    <h2 class="h6 fw-bold mb-1"><i class="bi bi-check-circle-fill"></i> Laporan terkirim</h2>
+    <h2 class="h6 fw-bold mb-1"><i class="bi bi-check-circle-fill"></i> Laporan terkirim{{if .LastTicket}} · {{printf "KCD-%06d" .LastTicket}}{{end}}</h2>
+    <a class="alert-link" href="{{base}}/laporan-saya{{if .LastTicket}}/{{.LastTicket}}{{end}}">Lacak di Laporan Saya →</a>
     <p class="mb-1">Laporan Anda masuk antrean moderasi dengan status
       <strong>Belum Diverifikasi</strong> dan <strong>belum terlihat di peta publik</strong>.
       Petugas akan memeriksanya; setelah disetujui laporan otomatis muncul di peta.</p>

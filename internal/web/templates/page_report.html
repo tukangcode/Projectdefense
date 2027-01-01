@@ -25,10 +25,12 @@
             {{if .Report.Source}}<div><dt><i class="bi bi-link-45deg" aria-hidden="true"></i> Sumber</dt><dd>{{.Report.Source}}</dd></div>{{end}}
             {{if .Report.RadiusMiles}}<div><dt><i class="bi bi-broadcast" aria-hidden="true"></i> Radius pencarian</dt><dd>{{radiusLabel .Report.RadiusMiles}} dari lokasi terakhir</dd></div>{{end}}
           </dl>
+          {{if .Report.Priority}}<p class="fw-bold">Prioritas · {{if eq .Report.Priority 2}}Mendesak{{else}}Penting{{end}}</p>{{end}}
           <section class="detail-section" aria-labelledby="description-title">
             <h2 id="description-title" class="h5 fw-bold">Deskripsi</h2>
             <p class="detail-description mb-0">{{if .Report.Description}}{{.Report.Description}}{{else}}Tidak ada deskripsi.{{end}}</p>
           </section>
+          {{template "incident_history" .}}
           {{if .Report.PhotoPath}}
           <section class="detail-section" aria-labelledby="evidence-title">
             <h2 id="evidence-title" class="h5 fw-bold">Dokumentasi kejadian</h2>

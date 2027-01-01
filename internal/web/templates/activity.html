@@ -1,0 +1,130 @@
+{{define "incident_history"}}
+<section class="kcd-history mt-4" aria-label="Riwayat kejadian">
+  <h2 class="h5 fw-bold">Riwayat kejadian</h2>
+  <p class="small text-muted">Terbaru lebih dulu · WITA</p>
+  <ol>{{range .Events}}
+    <li class="{{if not .Public}}is-private{{end}}">
+      <div class="activity-meta"><time>{{.When}}</time>{{if not .Public}}<span><i class="bi bi-lock"></i> Pribadi</span>{{end}}</div>
+      <strong>{{.Label}}</strong>
+      {{if .Message}}<p class="activity-message">{{.Message}}</p>{{end}}
+      <div class="small mt-1">{{.State}}{{if .Priority}} · {{.Level}}{{end}}</div>
+    </li>
+  {{else}}<li>Belum ada pembaruan.</li>{{end}}</ol>
+</section>
+{{end}}
+
+{{define "activity_header"}}
+<!doctype html>
+<html lang="id"><head>{{template "head_common" .}}<title>{{.Title}} | {{.AppName}}</title></head>
+<body>{{template "nav_public" .}}
+<main id="konten" tabindex="-1" class="container kcd-activity py-4 py-md-5">
+  <nav aria-label="Aktivitas akun" class="activity-tabs">
+    <a href="{{base}}/laporan-saya" {{if eq .Title "Laporan Saya"}}aria-current="page"{{end}}>Laporan Saya</a>
+    <a href="{{base}}/notifikasi" {{if eq .Title "Notifikasi"}}aria-current="page"{{end}}>Notifikasi</a>
+    <a href="{{base}}/profil">Profil</a>
+  </nav>
+  <h1 class="h2 fw-bold my-4">{{.Title}}</h1>
+{{end}}
+{{define "activity_end"}}
+  {{if or .Prev .Next}}<nav class="d-flex justify-content-between my-3" aria-label="Halaman">
+    {{if .Prev}}<a href="{{base}}{{.Prev}}">← Sebelumnya</a>{{end}}
+    {{if .Next}}<a class="ms-auto" href="{{base}}{{.Next}}">Berikutnya →</a>{{end}}
+  </nav>{{end}}
+</main>{{template "footer_public" .}}{{template "foot_common" .}}</body></html>
+{{end}}
+
+{{define "my_reports.html"}}
+{{template "activity_header" .}}
+{{with .Ticket}}
+  <a href="{{base}}/laporan-saya">← Semua tiket</a>
+  <article class="activity-panel mt-3">
+    <div class="activity-meta"><b>{{.Number}}</b><span>{{.State}}</span></div>
+    <h2 class="h4 mt-2">{{.Title}}</h2>
+    {{if .Public}}<a href="{{base}}/report/{{.Ticket}}">Buka laporan publik →</a>{{end}}
+    {{if eq .Status "ditolak"}}
+      <p class="small text-muted">{{.When}} WITA</p>
+      <h3 class="h6">Alasan penolakan</h3><p class="activity-message">{{.Message}}</p>
+      <a href="{{base}}/lapor" class="btn btn-primary mt-3">Buat laporan baru</a>
+    {{else}}
+      {{if eq .Kind "question"}}
+        <form method="post" action="{{base}}/laporan-saya/{{.Ticket}}/jawab" class="mt-4">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="revision" value="{{.Revision}}">
+          <label for="reply" class="fw-bold">Petugas meminta informasi</label>
+          <p class="activity-message">{{.Message}}</p>
+          <textarea class="form-control my-2" id="reply" name="message" maxlength="1000" rows="3" required></textarea>
+          <button class="btn btn-primary">Kirim jawaban pribadi</button>
+        </form>
+      {{end}}
+      {{template "incident_history" $}}
+    {{end}}
+  </article>
+{{else}}
+  <form action="{{base}}/laporan-saya" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <select name="status" aria-label="Status laporan" class="form-select w-auto">
+      <option value="">Semua status</option>
+      {{range .StatusOrder}}<option value="{{.}}" {{if eq $.Filter .}}selected{{end}}>{{statusLabel .}}</option>{{end}}
+      <option value="ditolak" {{if eq .Filter "ditolak"}}selected{{end}}>Ditolak</option>
+    </select><button class="btn btn-outline-secondary">Terapkan</button>
+    <a class="btn btn-primary ms-auto" href="{{base}}/lapor">+ Laporan baru</a>
+  </form>
+  {{range .Items}}
+  <article class="activity-panel">
+    <div class="activity-meta"><b>{{.Number}}</b><time>{{.When}} WITA</time></div>
+    <h2 class="h5 my-2"><a href="{{base}}/laporan-saya/{{.Ticket}}">{{.Title}}</a></h2>
+    <span class="badge {{statusBadge .Status}}">{{.State}}</span>
+    {{if eq .Kind "question"}}<strong class="ms-2">Perlu jawaban Anda</strong>{{end}}
+    {{if eq .Kind "reply"}}<span class="ms-2">Jawaban terkirim</span>{{end}}
+  </article>
+  {{else}}<p class="activity-panel">Belum ada laporan yang cocok. Tiket laporan Anda akan muncul di sini.</p>{{end}}
+{{end}}
+{{template "activity_end" .}}
+{{end}}
+
+{{define "inbox.html"}}
+{{template "activity_header" .}}
+<details class="activity-panel" id="pengaturan" {{if not .Items}}open{{end}}>
+  <summary class="fw-bold">Atur langganan kejadian</summary>
+  <p class="small mt-2">Kabar tentang laporan Anda selalu masuk langsung. Filter ini berlaku untuk laporan publik lainnya.</p>
+  <form method="post" action="{{base}}/notifikasi/pengaturan" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <label class="col-sm-6">Frekuensi
+      <select class="form-select" name="frequency">
+        <option value="off" {{if eq .Prefs.Frequency "off"}}selected{{end}}>Hanya laporan saya</option>
+        <option value="live" {{if eq .Prefs.Frequency "live"}}selected{{end}}>Langsung</option>
+        <option value="daily" {{if eq .Prefs.Frequency "daily"}}selected{{end}}>Ringkasan pukul 07.00 WITA</option>
+      </select>
+    </label>
+    <label class="col-sm-6">Prioritas minimum
+      <select name="minimum" class="form-select"><option value="0">Semua</option><option value="1" {{if eq .Prefs.Minimum 1}}selected{{end}}>Penting</option><option value="2" {{if eq .Prefs.Minimum 2}}selected{{end}}>Mendesak</option></select>
+    </label>
+    <label class="col-sm-6">Wilayah
+      <select name="region" class="form-select"><option value="">Semua wilayah</option>
+      {{range .Regions}}<option value="{{.}}" {{if eq . $.Prefs.Region}}selected{{end}}>{{.}}</option>{{end}}</select>
+    </label>
+    <label class="col-sm-6">Kategori
+      <select name="category" class="form-select"><option value="0">Semua kategori</option>
+      {{range .Categories}}<option value="{{.ID}}" {{if eq .ID $.Prefs.Category}}selected{{end}}>{{.Name}}</option>{{end}}</select>
+    </label>
+    <label><input name="updates" type="checkbox" value="1" {{if .Prefs.Updates}}checked{{end}}> Sertakan perubahan status, pembaruan dan koreksi</label>
+    <div><button class="btn btn-primary">Simpan preferensi</button></div>
+  </form>
+</details>
+<div class="d-flex align-items-center justify-content-between gap-2 my-4">
+  <strong>{{.Unread}} belum dibaca</strong>
+  {{if .Unread}}<form method="post" action="{{base}}/notifikasi/baca"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button class="btn btn-sm btn-outline-secondary" name="id" value="all">Tandai semua dibaca</button></form>{{end}}
+</div>
+<a id="inbox-refresh" href="{{base}}/notifikasi" class="btn btn-primary mb-3" data-count="{{.Unread}}" hidden>Muat perubahan terbaru</a>
+{{$batch := ""}}
+{{range .Items}}
+  {{if and .Digest (ne $batch .When)}}{{$batch = .When}}<h2 class="h6 mt-4">Ringkasan harian · {{.When}} WITA</h2>{{end}}
+  <article class="activity-panel {{if .Unread}}unread{{end}}">
+    <div class="activity-meta"><span>{{if .Unread}}● Baru · {{end}}{{if .Mine}}{{.Number}}{{else}}{{.Level}}{{end}}</span><time>{{.When}} WITA</time></div>
+    <h3 class="h5 mt-2"><a href="{{base}}{{if .Mine}}/laporan-saya/{{else}}/report/{{end}}{{.Ticket}}">{{.Title}}</a></h3>
+    <p class="mb-1">{{.Label}} · {{.State}}</p>
+    {{if .Message}}<p class="activity-message">{{.Message}}</p>{{end}}
+    {{if .Unread}}<form method="post" action="{{base}}/notifikasi/baca" class="mt-2"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><button name="id" value="{{.ID}}" class="btn btn-sm btn-outline-secondary">Tandai dibaca</button></form>{{end}}
+  </article>
+{{else}}<p class="activity-panel">Belum ada notifikasi. Perubahan status dan pesan petugas akan muncul di sini.</p>{{end}}
+{{template "activity_end" .}}
+{{end}}

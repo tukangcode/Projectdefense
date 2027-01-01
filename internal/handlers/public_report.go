@@ -21,6 +21,10 @@ func (a *App) LaporGet(w http.ResponseWriter, r *http.Request) {
 	d["Categories"] = activeCategories(r, a)
 	d["ActiveNav"] = "lapor"
 	d["Submitted"] = r.URL.Query().Get("ok") == "1"
+	if d["Submitted"] == true {
+		d["LastTicket"] = a.Auth.Sessions.GetInt64(r.Context(), "submitted_ticket")
+		a.Auth.Sessions.Remove(r.Context(), "submitted_ticket")
+	}
 	d["Form"] = map[string]string{"reporter_name": a.Auth.Username(r)}
 	if r.URL.Query().Get("ok") == "1" {
 		d["FlashType"] = ""
@@ -176,6 +180,7 @@ func (a *App) LaporPost(w http.ResponseWriter, r *http.Request) {
 		a.Submit.Fail(ip) // throttle on stored submissions, not on typos
 	}
 	a.Store.LogAudit(r.Context(), &uid, "CREATE_PUBLIC", "reports", &newID, "", title, ip, r.UserAgent())
+	a.Auth.Sessions.Put(r.Context(), "submitted_ticket", newID)
 	// Deliberately no notifyMap: a pending report is not public yet.
 	http.Redirect(w, r, "/lapor?ok=1", http.StatusSeeOther)
 }

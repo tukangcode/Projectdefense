@@ -87,12 +87,39 @@
             <div class="col-6"><label for="lat" class="form-label small">Latitude</label><input id="lat" name="latitude" type="number" step="any" min="-90" max="90" class="form-control" required value="{{if .Report.Latitude}}{{.Report.Latitude}}{{else}}-0.4029{{end}}"></div>
             <div class="col-6"><label for="lng" class="form-label small">Longitude</label><input id="lng" name="longitude" type="number" step="any" min="-180" max="180" class="form-control" required value="{{if .Report.Longitude}}{{.Report.Longitude}}{{else}}116.9909{{end}}"></div>
           </div>
+          <label class="form-label mt-3" for="priority">Prioritas notifikasi</label>
+          <select id="priority" class="form-select" name="priority">
+            <option value="0">Normal</option><option value="1" {{if eq .Report.Priority 1}}selected{{end}}>Penting</option><option value="2" {{if eq .Report.Priority 2}}selected{{end}}>Mendesak</option>
+          </select>
           <button class="btn btn-dark w-100 mt-3">Simpan</button>
           <a href="{{base}}/admin/reports" class="btn btn-outline-secondary w-100 mt-2">Batal</a>
         </div></div>
       </div>
     </div>
   </form>
+  {{if .IsEdit}}
+  <div class="activity-panel mt-4" id="timeline">
+    {{if or (ne .Report.Status "belum_diverifikasi") .Report.CreatedBy}}
+    <form method="post" action="{{base}}/admin/reports/{{.Report.ID}}/timeline">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input type="hidden" name="revision" value="{{.Report.Revision}}">
+      {{if eq .Report.Status "belum_diverifikasi"}}
+        <input type="hidden" name="kind" value="question">
+        <label class="fw-bold" for="message">Minta informasi tambahan kepada pelapor</label>
+        <p class="small">Hanya pelapor dan petugas yang dapat membaca percakapan ini.</p>
+      {{else}}
+        <label for="kind" class="fw-bold">Terbitkan di riwayat publik</label>
+        <select name="kind" id="kind" class="form-select my-2"><option value="update">Perkembangan</option><option value="correction">Koreksi</option></select>
+        <label for="message">Pesan publik · Hindari informasi pribadi pelapor.</label>
+      {{end}}
+      <textarea id="message" name="message" class="form-control my-2" required maxlength="1000" rows="3"></textarea>
+      <p class="small">Simpan perubahan formulir di atas sebelum menulis pesan.</p>
+      <button class="btn btn-primary">{{if eq .Report.Status "belum_diverifikasi"}}Kirim pertanyaan pribadi{{else}}Terbitkan pembaruan{{end}}</button>
+    </form>
+    {{end}}
+    {{template "incident_history" .}}
+  </div>
+  {{end}}
 </main></div></div>
 {{template "foot_map" .}}
 <script>
