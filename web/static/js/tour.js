@@ -15,6 +15,8 @@
 
   function pageKey() {
     var p = location.pathname;
+    var base = window.KCD_BASE || '';
+    if (base && (p === base || p.indexOf(base + '/') === 0)) p = p.slice(base.length);
     if (p === '/' || p === '') return 'home';
     if (p === '/map') return 'map';
     if (p.indexOf('/lapor') === 0) return 'lapor';
@@ -35,7 +37,7 @@
       { sel: '#mapPublic', title: 'Peta interaktif', body: 'Klik penanda untuk membuka detail laporan atau fasilitas. Peta diperbarui otomatis saat ada data baru.' },
       { sel: '#btnLocate', title: 'Lokasi saya', body: 'Gunakan tombol ini untuk memusatkan peta pada posisi Anda (izin browser diminta).' },
       { sel: '.map-sidebar-foot', title: 'Data langsung', body: 'Waktu pembaruan terakhir tampil di sini — peta menyegarkan sendiri saat ada laporan baru.' },
-      { sel: ''a[href="' + (window.KCD_BASE||'') + '/lapor"]'', title: 'Lapor kejadian', body: 'Melihat sesuatu di lapangan? Kirim laporan dari halaman Lapor.' }
+      { sel: 'a[href="' + (window.KCD_BASE||'') + '/lapor"]', title: 'Lapor kejadian', body: 'Melihat sesuatu di lapangan? Kirim laporan dari halaman Lapor.' }
     ],
     lapor: [
       { sel: '#laporTitle', title: 'Judul laporan', body: 'Ringkas kejadian dalam satu baris yang jelas.' },
@@ -47,8 +49,8 @@
     admin: [
       { sel: '#adminSidebar', title: 'Menu admin', body: 'Semua pekerjaan petugas ada di sini: laporan, kategori, fasilitas, geografi, dan sistem.' },
       { sel: 'main#konten', title: 'Dasbor', body: 'Ringkasan operasional hari ini. Angka pending di menu Laporan adalah antrean moderasi Anda.' },
-      { sel: ''a[href="' + (window.KCD_BASE||'') + '/admin/reports"]'', title: 'Antrean moderasi', body: 'Verifikasi, tolak, atau sunting laporan warga. Laporan belum terverifikasi tidak pernah tampil publik.' },
-      { sel: ''a[href="' + (window.KCD_BASE||'') + '/admin/facilities"]'', title: 'Fasilitas & kontak', body: 'Kelola lokasi fasilitas dan nomor darurat yang tampil di peta publik.' }
+      { sel: 'a[href="' + (window.KCD_BASE||'') + '/admin/reports"]', title: 'Antrean moderasi', body: 'Verifikasi, tolak, atau sunting laporan warga. Laporan belum terverifikasi tidak pernah tampil publik.' },
+      { sel: 'a[href="' + (window.KCD_BASE||'') + '/admin/facilities"]', title: 'Fasilitas & kontak', body: 'Kelola lokasi fasilitas dan nomor darurat yang tampil di peta publik.' }
     ]
   };
 

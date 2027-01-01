@@ -1,0 +1,25 @@
+name: Komodos checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAZARDS_ENABLED: "false"
+      TZ: Asia/Makassar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check all browser scripts and polygon drawing
+        run: |
+          for file in web/static/js/*.js; do node --check "$file"; done
+          node tests/polygon-draw.test.js
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -count=1 ./...
+      - run: go build -o komodos.exe ./cmd/server
