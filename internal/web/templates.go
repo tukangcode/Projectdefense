@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -468,6 +469,9 @@ type Templates struct {
 var BasePath string
 
 func Load() (*Templates, error) {
+	_, err := os.Stat("web/static/vendor/versions.json")
+	localUI := err == nil
+	funcs["localUI"] = func() bool { return localUI }
 	funcs["base"] = func() string { return BasePath }
 	t, err := template.New("").Funcs(funcs).ParseFS(templateFS,
 		"templates/*.html",

@@ -23,3 +23,11 @@ jobs:
           go-version-file: go.mod
       - run: go test -count=1 ./...
       - run: go build -o komodos.exe ./cmd/server
+      - name: Prepare local UI dependencies
+        run: python3 scripts/vendor_assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: komodos-ui
+          path: web/static/vendor/
+          if-no-files-found: error
+      - run: python3 tests/clean_install.py

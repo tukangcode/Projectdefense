@@ -137,27 +137,33 @@
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6v10c0 7 5 12 12 14 7-2 12-7 12-14V6z' fill='%23212529'/%3E%3Cpath d='M16 6 8 8.8V16c0 4.8 3.3 8.3 8 9.8 4.7-1.5 8-5 8-9.8V8.8z' fill='%23ffc107'/%3E%3C/svg%3E">
+{{if localUI}}
+<link href="{{asset "vendor/bootstrap.min.css"}}" rel="stylesheet">
+<link href="{{asset "vendor/bootstrap-icons.css"}}" rel="stylesheet">
+<link href="{{asset "vendor/fonts.css"}}" rel="stylesheet">
+{{else}}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+{{end}}
 <link href="{{asset "css/app.css"}}" rel="stylesheet">
 <script>window.KCD_BASE = '{{base}}';</script>
 {{end}}
 
 {{define "head_map"}}
 {{template "head_common" .}}
-<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+{{if localUI}}<link href="{{asset "vendor/leaflet.css"}}" rel="stylesheet">{{else}}<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">{{end}}
 {{end}}
 
 {{define "foot_common"}}
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{{if localUI}}<script src="{{asset "vendor/bootstrap.bundle.min.js"}}"></script>{{else}}<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>{{end}}
 <script src="{{asset "js/main.js"}}"></script>
 <script src="{{asset "js/tour.js"}}"></script>
 {{end}}
 
 {{define "foot_map"}}
 {{template "foot_common" .}}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{{if localUI}}<script src="{{asset "vendor/leaflet.js"}}"></script>{{else}}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{{end}}
 {{end}}

@@ -19,6 +19,11 @@ Set-Location $repo
 $stage = Join-Path $repo "dist\kcd-linux-$Arch"
 $zip = Join-Path $repo "dist\kcd-linux-$Arch-$Version.zip"
 
+if (-not (Test-Path 'web/static/vendor/versions.json')) {
+    python scripts/vendor_assets.py
+    if ($LASTEXITCODE -ne 0) { throw "local UI asset preparation failed" }
+}
+
 Write-Host "==> build (GOOS=linux GOARCH=$Arch, CGO off)"
 $env:GOOS = 'linux'
 $env:GOARCH = $Arch
